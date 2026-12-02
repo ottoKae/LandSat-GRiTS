@@ -1,5 +1,6 @@
 <h1 align="center"><img src="assets/logo.svg" width="224" height="203" alt="LandSat-GRiTS"></h1>
-<p align="center"><em>在固定 MGRS 格网上归档 Landsat Collection 2，按日期和 WRS 轨道逐景读取。</em></p>
+<p align="center"><em>可供智能体直接访问的 Landsat Collection 2 时空数据立方体。</em><br>
+<em>固定 MGRS 格网上的逐景 Zarr 数组，按传感器和产品级别分组。</em></p>
 <p align="center"><a href="README.md" lang="en">English</a> | <strong>简体中文</strong></p>
 <p align="center">
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%E2%80%933.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12–3.13"></a>
