@@ -1,6 +1,6 @@
 <h1 align="center"><img src="assets/logo.svg" width="224" height="203" alt="LandSat-GRiTS"></h1>
 <p align="center"><em>A Landsat Collection 2 spatiotemporal data cube ready for direct agentic access.</em><br>
-<em>Scene-based Zarr arrays on fixed MGRS grids, grouped by sensor and product level.</em></p>
+<em>Landsat observations since 1972, grouped by sensor and product level.</em></p>
 <p align="center"><strong>English</strong> | <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
 <p align="center">
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%E2%80%933.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12–3.13"></a>
