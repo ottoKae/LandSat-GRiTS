@@ -20,6 +20,8 @@ jobs:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python }}
@@ -28,7 +30,7 @@ jobs:
       - run: uv run --locked python -c "from pathlib import Path; Path('.test-tmp').mkdir(exist_ok=True)"
       - run: uv run --locked pytest -p no:cacheprovider --basetemp .test-tmp/ci
       - run: uv build --out-dir dist
-      - run: uv run --locked python tooling/release/check_artifacts.py dist
+      - run: uv run --locked python tooling/release/check_artifacts.py --git-index . --git-history . dist
       - name: Check wheel in a separate environment
         shell: bash
         run: |

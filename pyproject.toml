@@ -49,10 +49,15 @@ packages = ["src/landsat_grits"]
 
 [tool.hatch.build.targets.sdist]
 include = [
-  "/src", "/tests", "/config/example*.yaml", "/examples",
-  "/README.md", "/LICENSE", "/NOTICE.md",
+  "/src", "/tests", "/config/example.yaml", "/config/example_l2.yaml",
+  "/examples/offline_demo.py", "/examples/shenzhen_l2.yaml", "/examples/resolver_year.json",
+  "/README.md", "/README.zh-CN.md", "/assets/logo.svg", "/LICENSE", "/NOTICE.md",
   "/CHANGELOG.md", "/CONTRIBUTING.md", "/pyproject.toml", "/uv.lock",
-  "/docs/*.md", "/.github/workflows/ci.yml",
+  "/docs/README.md", "/docs/DESIGN.md", "/docs/GUI.md", "/docs/OPTICAL_TRACKS.md", "/docs/QUICKSTART.md",
+  "/docs/RELEASE.md", "/docs/RELEASE_NOTES_v0.2.0b1.md", "/docs/RESOLVER.md",
+  "/docs/SOURCES.md", "/docs/USAGE.md", "/.github/workflows/ci.yml",
+  "/.agents/skills/landsat-grits-download/SKILL.md",
+  "/.agent/skills/landsat-grits-download/SKILL.md",
   "/tooling/validation",
   "/tooling/release/*.py",
 ]

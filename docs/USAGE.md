@@ -1,7 +1,7 @@
 # 详细使用说明
 
 配置、读取和续传约定。安装与示例见 [快速开始](QUICKSTART.md)，
-产品级别和完整波段表见 [README](../README.md)，日／月／年显示见 [Resolver](RESOLVER.md)。
+产品级别和完整波段表见 [中文 README](../README.zh-CN.md)，日／月／年显示见 [Resolver](RESOLVER.md)。
 
 ## 格网与时间约定
 

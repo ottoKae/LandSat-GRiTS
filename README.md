@@ -1,28 +1,52 @@
-# LandSat-GRiTS
+<p align="center">
+  <img src="assets/logo.svg" width="156" height="156" alt="LandSat-GRiTS">
+</p>
+<h1 align="center">LandSat-GRiTS</h1>
+<p align="center"><em>Archive Landsat Collection 2 on fixed MGRS grids. Read each scene by date and WRS track.</em></p>
+<p align="center"><strong>English</strong> | <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
+<p align="center">
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%E2%80%933.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12–3.13"></a>
+  <a href="https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1"><img src="https://img.shields.io/badge/version-0.2.0b1-orange" alt="Beta release 0.2.0b1"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-237C73" alt="MIT license"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml"><img src="https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml/badge.svg?branch=main" alt="Main branch CI"></a>
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Windows-0078D4" alt="Tested on Windows"></a>
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&amp;logoColor=black" alt="Tested on Linux"></a>
+  <a href="#download-with-an-agent"><img src="https://img.shields.io/badge/Agent_Skill-Download-237C73" alt="Download with an agent"></a>
+</p>
 
-[![CI](https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml/badge.svg)](https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml)
-[GitHub Releases](https://github.com/ottoKae/LandSat-GRiTS/releases) · [MIT](LICENSE)
+---
 
-**LandSat-GRiTS 将 Landsat Collection 2 影像整理为固定 MGRS 格网上的 Zarr 时间序列。** 仓库沿用 S1-GRiTS 的思路：先确定空间格网，再逐景重投影，按 **`(time, bands, x, y)`** 堆叠。
+**LandSat-GRiTS archives Landsat Collection 2 imagery as Zarr time series on fixed MGRS grids.** It follows the S1-GRiTS approach. The archive defines the spatial grid first, reprojects each scene to it, and stacks the scenes along **`(time, bands, x, y)`**.
 
-数据**按传感器族与产品级别分组**，保留对应产品的全部光谱测量波段及质量标志。支持 Landsat 1–5、7–9 的 MSS、TM、ETM+、OLI/TIRS；Landsat 6 未成功入轨，没有影像。默认归档 Level-1（L1），也支持独立归档 Level-2（L2）地表反射率和地表温度。
+## Download with an agent
 
-当前支持单机本地归档、来源清单冻结、场景级续传、xarray/Dask 按需读取，以及本地网页 GUI。完整历史覆盖取决于上游产品和配置的时间范围；支持某颗卫星不代表已下载其全部影像。
+Open this repository in Codex and ask for the tile, dates and product you need. For example:
 
-**同一瓦片内按轨道、按景读取**：使用 `list_tracks → list_scenes → open_scene` 明确选择来源，或用 `open_track` 读取单轨时序。Landsat 轨道包含 WRS 系统与 Path，Row 单独保留；缺测部分不自动从另一轨、另一日期补齐。详见 [光学轨道读取](docs/OPTICAL_TRACKS.md)。
+> Download Landsat 9 surface reflectance for Shenzhen tile 49QHE on 2025-12-17. Save it to `outputs/shenzhen-l2` and verify the archive.
 
-**同瓦片日合成**：GRiTS-Resolver 的 `OpticalDailyResolver` 按 UTC 日读取本仓库的单景归档，
-允许同日跨轨，在质量筛选后逐像元选取完整波段组，并保留来源索引、场景 ID、轨道和实际时间。
-原始 Zarr 保持不变；日合成可单独导出为 `(time,bands,y,x)` Zarr。
-L2 按逐景系数输出物理量，MSS 等 L1 保留 DN；缺测保持无效。
-使用方法、明确的质量规则和边界见 [Resolver 配套说明](docs/RESOLVER.md)。
+To check coverage before downloading:
 
-## 独立安装与示例
+> Count the Landsat 9 L2 scenes for tile 49QHE on 2025-12-17. Save the manifest and stop before downloading imagery.
 
-**首次测试版：0.2.0b1，MIT 开源。** 下载、归档、读取和单景 GUI 不依赖其他 GRiTS 仓库。
-日／月／年合成保持由可选的 GRiTS-Resolver 提供，见 [配套安装](docs/RESOLVER.md)。
+Codex can select the [download skill](.agents/skills/landsat-grits-download/SKILL.md) automatically, or you can name it with `$landsat-grits-download`. Agents that use the singular directory can open the [.agent/skills entry](.agent/skills/landsat-grits-download/SKILL.md). For a terminal-only workflow, follow the [CLI example below](#standalone-installation-and-examples).
 
-在 Python 3.12／3.13 环境中，从仓库目录执行：
+## Scene archives
+
+The archive groups scenes by **sensor family and product level**, preserving each product's full set of spectral measurement bands and quality flags. It supports MSS, TM, ETM+, and OLI/TIRS aboard Landsat 1–5 and 7–9. Landsat 6 failed to reach orbit and acquired no imagery. The default archive stores Level-1 (L1) data. Separate Level-2 (L2) archives hold surface reflectance and surface temperature.
+
+The software supports local archiving on a single machine, frozen source manifests, scene-level resume, on-demand reads with xarray/Dask, and a local web GUI. Historical coverage depends on upstream product availability and the configured date range. A mission's inclusion in the supported list describes what the software can archive.
+
+**Reading individual scenes and tracks within a tile.** Use `list_tracks → list_scenes → open_scene` to select a source explicitly, or `open_track` to read a single-track time series. A Landsat track identifies the WRS system and path. Each scene retains its row separately. Gaps stay unfilled, even when another track or date has coverage. [Optical track guide](docs/OPTICAL_TRACKS.md)
+
+**Daily composites within a tile.** The optional GRiTS-Resolver `OpticalDailyResolver` groups archived scenes by UTC day and can combine different tracks on the same day. After quality filtering, it selects a complete band group per pixel and retains the source index, scene ID, track, and actual acquisition time. Daily composites can be exported to a separate `(time,bands,y,x)` Zarr store while preserving the original scene archives. The resolver applies scene-specific coefficients to return L2 physical quantities. L1 products such as MSS retain their digital numbers (DN), and missing pixels remain invalid. [Resolver setup, quality rules, and limitations](docs/RESOLVER.md)
+
+## Standalone installation and examples
+
+**First beta release, 0.2.0b1, under the MIT license.** Downloading, archiving, reading, and the single-scene GUI run independently of other GRiTS repositories. The optional GRiTS-Resolver provides daily, monthly, and annual composites. [Companion installation guide](docs/RESOLVER.md)
+
+From the repository directory, using Python 3.12 or 3.13, run
 
 ```sh
 python -m pip install .
@@ -30,10 +54,9 @@ python examples/offline_demo.py --output outputs/offline-demo
 landsat-grits gui outputs/offline-demo/archive
 ```
 
-打开 http://127.0.0.1:8765 。离线示例为两个日期的人工数据，用于检查安装，不是真实影像。
-使用 uv 可先运行 `uv sync --locked`，然后在上述运行命令前加 `uv run`。
+Open http://127.0.0.1:8765 in a browser. The offline example uses synthetic data for two dates to check the installation. With uv, run `uv sync --locked` first, then prefix the demo and GUI commands with `uv run`.
 
-实际影像先准备格网，再冻结选择和下载：
+For real imagery, prepare the grid, freeze the selection, then download and verify the scenes.
 
 ```sh
 landsat-grits grid --tiles 49QHE --output data/mgrs.parquet
@@ -43,126 +66,125 @@ landsat-grits verify outputs/shenzhen-plan.json
 landsat-grits gui outputs/shenzhen-l2
 ```
 
-`grid` 只获取官方格网元数据，`plan` 只检索来源，`run` 才下载影像。
-[完整快速开始](docs/QUICKSTART.md) 包含虚拟环境、离线格网转换、L1 本地导入与路径规则。
+`grid` retrieves the official grid metadata. `plan` searches the source catalog. Image downloads begin with `run`. The quickstart covers virtual environments, offline grid conversion, local L1 imports, and path conventions. [Full quickstart](docs/QUICKSTART.md)
 
-## L1 与 L2 的区别
+## Choosing between L1 and L2
 
-L1、L2 表示处理级别，选择取决于需要保留哪些波段、分析什么物理量。
+L1 and L2 are processing levels. Choose the level according to the bands you need to preserve and the physical quantity you intend to analyze.
 
-| 对比 | Level-1（L1） | Level-2（L2） |
+| Property | Level-1 (L1) | Level-2 (L2) |
 |---|---|---|
-| 处理与含义 | 已完成基础辐射和几何处理；交付为整数 DN，物理标定参数在 MTL 中 | 由 L1 生成大气校正后的地表反射率（SR）；条件满足时提供地表温度（ST） |
-| 波段范围 | 保留相应传感器产品的全部光谱通道 | 不保留全部 L1 通道，例如全色、OLI 卷云和原生 TIRS B11 |
-| 像元间距 | MSS 60 m；现代多光谱 30 m，全色 15 m | SR/ST 交付为 30 m；处理级别提高不意味着空间分辨率提高 |
-| 适用任务 | 原生波段归档、自行标定或大气校正、全色及热红外研究 | 地表反射率时间序列、植被／土地覆盖和地表温度分析 |
+| Processing and meaning | Basic radiometric and geometric processing. Values are delivered as integer DN, with calibration parameters in the MTL metadata. | Atmospherically corrected surface reflectance (SR) derived from L1. Surface temperature (ST) is available when processing conditions allow. |
+| Band coverage | All spectral channels in the corresponding sensor product. | A subset of the L1 channels. Panchromatic, OLI cirrus, and native TIRS B11 are absent. |
+| Pixel spacing | MSS at 60 m, modern multispectral products at 30 m, and panchromatic at 15 m. | SR and ST are delivered at 30 m. A higher processing level does not imply finer spatial resolution. |
+| Typical uses | Native-band archiving, custom calibration or atmospheric correction, panchromatic and thermal infrared studies. | Surface reflectance time series, vegetation and land-cover analysis, and surface temperature analysis. |
 
-L2 仍可能包含云、云影和无效像元，需结合 QA 筛选；本仓库不会自动去云。MSS 没有官方 Collection 2 L2 产品，保留为 `mss-l1`。产品定义见 [USGS L1 说明](https://www.usgs.gov/landsat-missions/landsat-collection-2-level-1-data)、[L2 说明](https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products)和 [MSS L2 范围说明](https://www.usgs.gov/faqs/how-do-landsat-collection-2-level-2-products-compare-products-collection-1)。
+L2 may still contain cloud, cloud shadow, and invalid pixels. Apply the appropriate QA filters when reading the data. The archive does not automatically remove clouds. MSS has no official Collection 2 L2 product and is archived as `mss-l1`. [USGS Level-1 data](https://www.usgs.gov/landsat-missions/landsat-collection-2-level-1-data) · [USGS Level-2 science products](https://www.usgs.gov/landsat-missions/landsat-collection-2-level-2-science-products) · [USGS explanation of MSS Level-2 coverage](https://www.usgs.gov/faqs/how-do-landsat-collection-2-level-2-products-compare-products-collection-1)
 
-## 数据来源与费用
+## Data sources and costs
 
-程序先通过 STAC 目录检索场景，再读取目录指向的影像文件。目录检索和影像读取是两个步骤。
+The software first discovers scenes through a STAC catalog, then reads the imagery files referenced by that catalog.
 
-| 产品 | 检索与数据来源 | Collection | 当前读取方式 |
+| Product | Catalog and data source | Collection | Image access |
 |---|---|---|---|
-| `mss-l1` | [Microsoft Planetary Computer（PC）](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l1) | `landsat-c2-l1` | 获取临时访问签名，在线读取公开 COG |
-| `tm-l1`、`etm-l1`、`oli-l1` | [USGS STAC](https://landsatlook.usgs.gov/stac-server) | `landsat-c2l1` | 导入本地已下载产品，或配置 AWS Requester Pays 在线读取 |
-| `tm-l2`、`etm-l2`、`oli-l2` | [Microsoft Planetary Computer（PC）](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2) | `landsat-c2-l2` | 获取临时访问签名，在线读取公开 COG |
+| `mss-l1` | [Microsoft Planetary Computer (PC)](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l1) | `landsat-c2-l1` | Read public cloud-optimized GeoTIFFs (COGs) online using temporary access signatures. |
+| `tm-l1`, `etm-l1`, `oli-l1` | [USGS STAC](https://landsatlook.usgs.gov/stac-server) | `landsat-c2l1` | Import previously downloaded products, or configure AWS Requester Pays for online access. |
+| `tm-l2`, `etm-l2`, `oli-l2` | [Microsoft Planetary Computer (PC)](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2) | `landsat-c2-l2` | Read public COGs online using temporary access signatures. |
 
-**L1 和 L2 数据本身都免费。** USGS EarthExplorer 仍提供免费下载；AWS Requester Pays 是另一种云端访问方式，由请求方的 AWS 账户承担请求和适用的数据传输费用，费用取决于请求次数、传输量和访问位置，不按像元单独出售影像。参见 [USGS 费用说明](https://www.usgs.gov/faqs/when-do-i-need-amazon-web-services-aws-account-access-landsat-data-cloud-there-a-cost)和 [AWS 计费机制](https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html)。
+**L1 and L2 imagery is free.** USGS EarthExplorer offers free downloads. AWS Requester Pays is a separate cloud access option. The requester's AWS account pays request charges and applicable data-transfer charges. The cost depends on the number of requests, the volume transferred, and the access location. There is no per-pixel imagery fee. [USGS cost guidance](https://www.usgs.gov/faqs/when-do-i-need-amazon-web-services-aws-account-access-landsat-data-cloud-there-a-cost) · [AWS Requester Pays billing](https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html)
 
-本仓库的 PC 路线无需配置 AWS 账户。现代 L1 可以先从 EarthExplorer 下载，再用本地模式导入；**仓库尚未实现 EarthExplorer 登录或 M2M 自动下载**。只有显式设置 `access.mode: aws-requester-pays` 才会启用该云端计费访问；默认 `auto` 不启用。
+Planetary Computer access requires no AWS account. For modern L1 products, you can download the source files from EarthExplorer and import them in local mode. **The software does not implement EarthExplorer login or automated M2M downloads.** Billable AWS access requires an explicit `access.mode: aws-requester-pays` setting. It is disabled in the default `auto` mode.
 
-## 从 TIFF 到 Zarr 的流程
+## From TIFF to Zarr
 
-**源影像是 GeoTIFF／COG，归档结果是 Zarr。** COG 是适合远程按块读取的 GeoTIFF。在线模式按窗口读取源文件，在内存中重投影后直接写入 Zarr，无需先把完整景下载到本地，也不生成中间 TIFF。
+**GeoTIFF or COG files are the source, and Zarr is the archive format.** A COG is a GeoTIFF organized for remote block reads. In online mode, the software reads windows from each source, reprojects them in memory, and writes them directly to Zarr. This avoids downloading a full scene first or creating intermediate TIFF files.
 
 ```text
-MGRS extent → 固定 UTM 格网 → STAC 检索 → 冻结场景清单
-                                               ↓
-在线模式：远端 COG ──按窗口读取──┐
-                              ├→ 内存中重投影 → 写入 Zarr 块 → 完成一景后提交
-本地模式：已下载、解包的 TIFF ──┘
+MGRS extent → fixed UTM grid → STAC search → frozen scene manifest
+                                                    ↓
+Online: remote COGs read by window ────┐
+                                      ├→ reproject in memory → write Zarr chunks → commit scene
+Local: downloaded and unpacked TIFFs ──┘
 ```
 
-两条路线使用相同的重投影和写入流程。本地模式需要事先准备 TIFF 和 MTL 元数据；程序读取后保留源文件。在线读取仍会传输源数据块和元数据，传输量不等于目标 Zarr 的大小。
+Both modes use the same reprojection and writing steps. Local mode requires TIFF files and MTL metadata in advance and preserves those source files. Online mode transfers source blocks and metadata. The transfer volume can differ from the size of the resulting Zarr archive.
 
-## 数据组织与波段
+## Archive layout and bands
 
-归档层级为 **`MGRS tile / 传感器与产品级别 / Zarr / 变量组`**。按传感器族分库可保留独有波段，按级别分库可区分 L1 DN 与 L2 地表物理量，避免把含义不同的数值放入同一时间序列。
+The archive hierarchy is **`MGRS tile / sensor family and product level / Zarr store / variable group`**. Separate sensor stores preserve sensor-specific bands, and separate product levels keep L1 DN and L2 surface quantities in their own time series.
 
-- 同一传感器族、同一产品级别的不同卫星进入同一个时间序列，通过 `platform(time)` 保留卫星身份。例如，Landsat 4/5 的 TM Level-1 共用 `tm-l1`，其 MSS 观测进入 `mss-l1`。
-- Level-1 与 Level-2 分开保存。L1 的原始数字量化值（DN）、L2 地表反射率和 L2 地表温度具有不同含义。
-- 每个产品内部按 `optical`、`thermal`、`pan`、`ancillary`、`qa` 分组，各组保留对应的数据类型和交付像元间距。
-- `bands` 使用 `red`、`nir08` 等语义名称，同时通过 `source_band(time,bands)` 保留原始波段编号。相同语义名称不意味着不同传感器的光谱响应相同。
+- Satellites with the same sensor family and product level share a time series. The `platform(time)` coordinate identifies each satellite. For example, Landsat 4 and 5 TM Level-1 scenes share `tm-l1`, while their MSS observations go into `mss-l1`.
+- L1 and L2 are stored separately. L1 DN, L2 surface reflectance, and L2 surface temperature represent different quantities.
+- Within a product, the `optical`, `thermal`, `pan`, `ancillary`, and `qa` groups retain the corresponding data types and delivered pixel spacings.
+- The `bands` coordinate uses names such as `red` and `nir08`. The `source_band(time,bands)` field preserves the original band identifier. Spectral response can vary across sensors even when a band shares the same name.
 
-### Level-1：默认的原生波段档案
+### Level-1 native-band archive
 
-默认配置见 [config/example.yaml](config/example.yaml)。下表的波段数量不含 QA。
+L1 is the default. The band counts below exclude QA. [Default configuration](config/example.yaml)
 
-| 产品键 | Landsat 卫星 | 传感器 | 多光谱组 `optical` | 热红外组 `thermal` | 全色组 `pan` | 光谱通道总数 |
+| Product key | Landsat satellites | Sensor | Multispectral `optical` | Thermal infrared `thermal` | Panchromatic `pan` | Spectral channels |
 |---|---|---|---|---|---|---:|
-| `mss-l1` | 1–5 | MSS | 4 个，60 m | — | — | 4 |
-| `tm-l1` | 4、5 | TM | 6 个，30 m | B6，30 m | — | 7 |
-| `etm-l1` | 7 | ETM+ | 6 个，30 m | B6_VCID_1、B6_VCID_2，30 m | B8，15 m | 9 |
-| `oli-l1` | 8、9 | OLI/TIRS；含 OLI-2/TIRS-2 | 8 个，30 m | B10、B11，30 m | B8，15 m | 11 |
+| `mss-l1` | 1–5 | MSS | 4 at 60 m | — | — | 4 |
+| `tm-l1` | 4, 5 | TM | 6 at 30 m | B6 at 30 m | — | 7 |
+| `etm-l1` | 7 | ETM+ | 6 at 30 m | B6_VCID_1 and B6_VCID_2 at 30 m | B8 at 15 m | 9 |
+| `oli-l1` | 8, 9 | OLI/TIRS, including OLI-2/TIRS-2 | 8 at 30 m | B10 and B11 at 30 m | B8 at 15 m | 11 |
 
-ETM+ 的 8 个命名波段因 B6 包含两个增益，保存为 9 个数据通道。OLI/TIRS 的 11 个波段包含全色、卷云和两个热红外波段；OLI-only 或 TIRS-only 场景按实际采集情况保存，其余位置记录为 `present=false`。应有波段缺失则报错。
+ETM+ has 8 named bands and two gain channels for B6, giving 9 stored channels. The 11 OLI/TIRS bands include panchromatic, cirrus, and two thermal infrared bands. OLI-only or TIRS-only scenes retain the channels actually acquired. Other channels have `present=false`. A missing band that should have been acquired raises an error.
 
-以下为 **L1 光谱波段原始编号与 Zarr 波段名称的完整对应表**；“—”表示该传感器没有对应通道。
+The table maps every native L1 spectral band to its Zarr band name. A dash indicates that the sensor has no corresponding channel.
 
-| Zarr 组 | `bands` 名称 | 含义 | MSS：卫星 1–3 | MSS：卫星 4–5 | TM：卫星 4–5 | ETM+：卫星 7 | OLI/TIRS：卫星 8–9 |
+| Zarr group | `bands` name | Meaning | MSS, Landsat 1–3 | MSS, Landsat 4–5 | TM, Landsat 4–5 | ETM+, Landsat 7 | OLI/TIRS, Landsat 8–9 |
 |---|---|---|---|---|---|---|---|
-| `optical` | `coastal` | 海岸／气溶胶 | — | — | — | — | B1 |
-| `optical` | `blue` | 蓝光 | — | — | B1 | B1 | B2 |
-| `optical` | `green` | 绿光 | B4 | B1 | B2 | B2 | B3 |
-| `optical` | `red` | 红光 | B5 | B2 | B3 | B3 | B4 |
-| `optical` | `nir08` | 近红外；MSS 为第一个近红外通道 | B6 | B3 | B4 | B4 | B5 |
-| `optical` | `nir09` | MSS 第二个近红外通道 | B7 | B4 | — | — | — |
-| `optical` | `swir16` | 短波红外 1 | — | — | B5 | B5 | B6 |
-| `optical` | `swir22` | 短波红外 2 | — | — | B7 | B7 | B7 |
-| `optical` | `cirrus` | 卷云 | — | — | — | — | B9 |
-| `thermal` | `lwir` | TM 热红外／ETM+ 低增益热红外 | — | — | B6 | B6_VCID_1 | — |
-| `thermal` | `lwir_high` | ETM+ 高增益热红外 | — | — | — | B6_VCID_2 | — |
-| `thermal` | `lwir11` | TIRS 热红外 1 | — | — | — | — | B10 |
-| `thermal` | `lwir12` | TIRS 热红外 2 | — | — | — | — | B11 |
-| `pan` | `pan` | 全色 | — | — | — | B8 | B8 |
+| `optical` | `coastal` | Coastal/aerosol | — | — | — | — | B1 |
+| `optical` | `blue` | Blue | — | — | B1 | B1 | B2 |
+| `optical` | `green` | Green | B4 | B1 | B2 | B2 | B3 |
+| `optical` | `red` | Red | B5 | B2 | B3 | B3 | B4 |
+| `optical` | `nir08` | Near infrared (first near-infrared channel on MSS) | B6 | B3 | B4 | B4 | B5 |
+| `optical` | `nir09` | Second MSS near-infrared channel | B7 | B4 | — | — | — |
+| `optical` | `swir16` | Shortwave infrared 1 | — | — | B5 | B5 | B6 |
+| `optical` | `swir22` | Shortwave infrared 2 | — | — | B7 | B7 | B7 |
+| `optical` | `cirrus` | Cirrus | — | — | — | — | B9 |
+| `thermal` | `lwir` | TM thermal infrared or ETM+ low-gain thermal infrared | — | — | B6 | B6_VCID_1 | — |
+| `thermal` | `lwir_high` | ETM+ high-gain thermal infrared | — | — | — | B6_VCID_2 | — |
+| `thermal` | `lwir11` | TIRS thermal infrared 1 | — | — | — | — | B10 |
+| `thermal` | `lwir12` | TIRS thermal infrared 2 | — | — | — | — | B11 |
+| `pan` | `pan` | Panchromatic | — | — | — | B8 | B8 |
 
-这里的分辨率指 **Collection 2 交付产品的像元间距**：MSS 为 60 m；热红外产品交付为 30 m，而 TM、ETM+、TIRS 的原始热探测器分辨率分别为 120、60、100 m。全色组保持 15 m，并在 MGRS extent 上独立建格网。
+The spacings listed here are those of the **delivered Collection 2 products**. MSS is delivered at 60 m. Thermal infrared products are delivered at 30 m, while the native thermal detector resolutions for TM, ETM+, and TIRS are 120, 60, and 100 m, respectively. The panchromatic group retains its 15 m spacing on a separately constructed grid over the MGRS extent.
 
-### Level-2：独立的地表反射率与温度档案
+### Level-2 surface reflectance and temperature archives
 
-可选配置见 [config/example_l2.yaml](config/example_l2.yaml)。MSS 没有官方 Collection 2 Level-2 产品，该配置仍以 `mss-l1` 保存早期 MSS。下列 L2 产品的各组像元间距均为 30 m。
+The optional L2 configuration still archives early MSS observations as `mss-l1` because MSS has no official Collection 2 Level-2 product. All groups in the following L2 products use 30 m pixel spacing. [Example L2 configuration](config/example_l2.yaml)
 
-| 产品键 | Landsat／传感器 | `optical`：名称 → 原始编号 | `thermal`：名称 → 原始编号 | `ancillary` | `qa` |
+| Product key | Landsat / sensor | `optical` name → source band | `thermal` name → source band | `ancillary` | `qa` |
 |---|---|---|---|---|---|
-| `tm-l2` | 4、5／TM | blue → SR_B1；green → SR_B2；red → SR_B3；nir08 → SR_B4；swir16 → SR_B5；swir22 → SR_B7 | surface_temperature → ST_B6 | 8 个 ST 辅助变量＋SR_ATMOS_OPACITY | QA_PIXEL、QA_RADSAT、SR_CLOUD_QA |
-| `etm-l2` | 7／ETM+ | blue → SR_B1；green → SR_B2；red → SR_B3；nir08 → SR_B4；swir16 → SR_B5；swir22 → SR_B7 | surface_temperature → ST_B6 | 8 个 ST 辅助变量＋SR_ATMOS_OPACITY | QA_PIXEL、QA_RADSAT、SR_CLOUD_QA |
-| `oli-l2` | 8、9／OLI-TIRS | coastal → SR_B1；blue → SR_B2；green → SR_B3；red → SR_B4；nir08 → SR_B5；swir16 → SR_B6；swir22 → SR_B7 | surface_temperature → ST_B10 | 8 个 ST 辅助变量 | QA_PIXEL、QA_RADSAT、SR_QA_AEROSOL |
+| `tm-l2` | 4, 5 / TM | blue → SR_B1, green → SR_B2, red → SR_B3, nir08 → SR_B4, swir16 → SR_B5, swir22 → SR_B7 | surface_temperature → ST_B6 | 8 ST ancillary variables plus SR_ATMOS_OPACITY | QA_PIXEL, QA_RADSAT, SR_CLOUD_QA |
+| `etm-l2` | 7 / ETM+ | blue → SR_B1, green → SR_B2, red → SR_B3, nir08 → SR_B4, swir16 → SR_B5, swir22 → SR_B7 | surface_temperature → ST_B6 | 8 ST ancillary variables plus SR_ATMOS_OPACITY | QA_PIXEL, QA_RADSAT, SR_CLOUD_QA |
+| `oli-l2` | 8, 9 / OLI-TIRS | coastal → SR_B1, blue → SR_B2, green → SR_B3, red → SR_B4, nir08 → SR_B5, swir16 → SR_B6, swir22 → SR_B7 | surface_temperature → ST_B10 | 8 ST ancillary variables | QA_PIXEL, QA_RADSAT, SR_QA_AEROSOL |
 
-8 个 ST 辅助变量为 `ST_QA`、`ST_TRAD`、`ST_URAD`、`ST_DRAD`、`ST_ATRAN`、`ST_EMIS`、`ST_EMSD`、`ST_CDIST`。其中 **ST_QA 是连续的温度不确定度**，归入 `ancillary`；位编码质量标志归入 `qa`。全部 L1 产品也保存 QA_PIXEL 和 QA_RADSAT。
+The 8 ST ancillary variables are `ST_QA`, `ST_TRAD`, `ST_URAD`, `ST_DRAD`, `ST_ATRAN`, `ST_EMIS`, `ST_EMSD`, and `ST_CDIST`. **ST_QA is a continuous measure of temperature uncertainty** and belongs in `ancillary`. Bit-encoded quality flags belong in `qa`. All L1 products also retain QA_PIXEL and QA_RADSAT.
 
-L2 不提供 L1 的全色、卷云和原生 B11 通道，因此与 L1 独立归档。只有反射率的 L2SR 场景仍会保留；缺少的温度与辅助变量以填充值和 `present=false` 表示。完整变量名称、单位和比例系数以[波段注册表](src/landsat_grits/bands.py)为准，也可运行 `landsat-grits bands` 查看。
+L2 omits L1's panchromatic, cirrus, and native B11 channels and is archived independently. Reflectance-only L2SR scenes are retained, with fill values and `present=false` for unavailable temperature and ancillary variables. The band registry defines the full set of variable names, units, and scale factors. You can also inspect it with `landsat-grits bands`. [Band registry](src/landsat_grits/bands.py)
 
-### 数值与质量标志
+### Values and quality flags
 
-| 变量组 | 存储内容与类型 | 读取解释 |
+| Variable group | Stored values and types | Interpretation when reading |
 |---|---|---|
-| `optical` | L1 MSS/TM/ETM+ 为 `uint8`；L1 OLI 和 L2 为 `uint16` | L1 保留 DN；L2 地表反射率为 `DN × 0.0000275 - 0.2` |
-| `thermal` | L1 TM/ETM+ 为 `uint8`；L1 TIRS 和 L2 为 `uint16` | L1 保留 DN；L2 地表温度为 `DN × 0.00341802 + 149` K |
-| `pan` | ETM+ 为 `uint8`；OLI 为 `uint16` | L1 原始 DN，15 m |
-| `ancillary` | L2 连续辅助变量，`int16` | 逐波段应用 `scale/offset`，填充值为 `-9999` |
-| `qa` | 质量位编码，统一存为 `uint16` | 保留原始位值和 `source_dtype`；按传感器对应位定义解释 |
+| `optical` | `uint8` for L1 MSS/TM/ETM+, `uint16` for L1 OLI and L2 | L1 retains DN. L2 surface reflectance is `DN × 0.0000275 - 0.2`. |
+| `thermal` | `uint8` for L1 TM/ETM+, `uint16` for L1 TIRS and L2 | L1 retains DN. L2 surface temperature is `DN × 0.00341802 + 149` K. |
+| `pan` | `uint8` for ETM+, `uint16` for OLI | Original L1 DN at 15 m. |
+| `ancillary` | Continuous L2 ancillary variables as `int16` | Apply per-band `scale/offset`. The fill value is `-9999`. |
+| `qa` | Quality bits stored uniformly as `uint16` | Original bit values and `source_dtype` are preserved. Interpret the bits using the definitions for the sensor. |
 
-L1、L2 均保留源产品的整数值，写入时不转换成浮点物理量。`open_group` 返回这些整数及解释字段；读取 L2 时先应用 `valid` 掩膜，再用 `data × scale + offset` 转换。**`valid` 表示像元有效性，不等于无云或高质量。** QA_RADSAT 的 0 是有效值。L1 光谱波段的 `scale=1, offset=0, unit=DN` 只表示保留 DN，不能据此得到反射率或温度；物理标定系数保存在原始 MTL 中。
+Both levels retain the source product's integer values on disk. `open_group` returns those integers together with the fields needed to interpret them. For L2, apply the `valid` mask first, then convert with `data × scale + offset`. **`valid` records pixel validity. Cloud and quality screening require the QA flags.** Zero is a valid QA_RADSAT value. For L1 spectral bands, `scale=1, offset=0, unit=DN` indicates storage in DN. Physical calibration to reflectance or temperature requires coefficients from the original MTL metadata.
 
-各变量的有效范围可能不同。影像覆盖应以测量波段的 `valid` 判断，质量波段的有效 0 不能单独作为有影像或无云的依据。
+Variables can have different valid ranges. Use the measurement band's `valid` mask to establish image coverage. A valid zero in a quality band alone establishes neither image coverage nor clear-sky conditions.
 
-## MGRS 格网与 Zarr 设计
+## MGRS grids and Zarr design
 
-示例使用本仓库 `data/mgrs.parquet`，可通过 `landsat-grits grid` 从官方格网生成，也可提供自己的 GeoParquet。每个 tile 的 WGS84 多边形先投影到对应 UTM，取外包矩形，再按目标像元间距向外对齐；格网在影像检索前确定，不随场景或年份变化。输出覆盖这个矩形，不按多边形边缘再次裁切。清单保存格网参数与源表 SHA-256。
+The examples use `data/mgrs.parquet` in this repository. Generate it from the official grid with `landsat-grits grid` or supply your own GeoParquet. For each tile, the software projects its WGS84 polygon into the corresponding UTM zone, takes the bounding rectangle, and snaps the bounds outward to the target pixel spacing. This defines the grid before scene discovery and keeps it fixed across scenes and years. The output covers the full rectangle, including pixels outside the polygon edge. The manifest records the grid parameters and the SHA-256 of the source table.
 
-格网命令只写入指定的瓦片，拒绝缺失瓦片、无效几何和跨日期变更线几何。也可使用自己的 GeoParquet。不同分辨率分别对齐，同一 extent 的 15 m 数组尺寸不能简单由 30 m 尺寸乘二得到。
+The grid command writes only the requested tiles. It rejects missing tiles, invalid geometries, and geometries crossing the antimeridian. Each resolution is snapped independently. For the same extent, the dimensions of a 15 m array can therefore differ from twice the dimensions of its 30 m counterpart.
 
 ```text
 <output>/
@@ -176,53 +198,53 @@ L1、L2 均保留源产品的整数值，写入时不转换成浮点物理量。
     └── oli-l2/30m.zarr/    → optical, thermal, ancillary, qa
 ```
 
-每个 `.zarr` 是包含数组、元数据和压缩块的目录。只生成配置中选定且有场景的产品。路径中的 `30m.zarr` 表示主格网；其中 `pan` 使用独立的 15 m 坐标，各组共享场景时间与身份。
+Each `.zarr` is a directory containing arrays, metadata, and compressed chunks. A product is created only if selected in the configuration and at least one scene is available. The `30m.zarr` name describes the primary grid. Within it the `pan` group uses independent 15 m coordinates. All groups share scene times and identities.
 
-| 数组／坐标 | 维度 | 用途 |
+| Array or coordinate | Dimensions | Purpose |
 |---|---|---|
-| `data`、`valid` | `(time, bands, x, y)` | 原始数据与像元有效掩膜 |
-| `present` | `(time, bands)` | 区分整个波段缺失与局部像元无效 |
-| `scale`、`offset`、`source_band`、`source_dtype` | `(time, bands)` | 数值解释与原始波段信息 |
-| `time`、`scene_id`、`platform` | `(time)` | UTC 观测时间、来源场景、卫星身份 |
-| `bands`、`x`、`y` | 各自的一维坐标 | 波段名称与投影坐标中的像元中心 |
-| `spatial_ref` | 标量 | CRS 信息 |
+| `data`, `valid` | `(time, bands, x, y)` | Raw data and pixel validity mask. |
+| `present` | `(time, bands)` | Distinguishes a missing band from invalid pixels within a band. |
+| `scale`, `offset`, `source_band`, `source_dtype` | `(time, bands)` | Numeric interpretation and original band information. |
+| `time`, `scene_id`, `platform` | `(time)` | UTC observation time, source scene, and satellite identity. |
+| `bands`, `x`, `y` | One-dimensional coordinates | Band names and pixel centers in projected coordinates. |
+| `spatial_ref` | Scalar | Coordinate reference system (CRS). |
 
-`x` 向东递增，`y` 向南递减；写入前将常规栅格的 `(y,x)` 转置为 `(x,y)`。空间重投影采用最近邻，保留源像元的 DN 和 QA 位值。`time` 记录每景实际的 UTC 观测时间；同一时刻的不同场景分别保留，不自动拼成一景或合成为月数据。
+`x` increases eastward and `y` decreases southward. Before writing, the software transposes conventional `(y,x)` rasters to `(x,y)`. Nearest-neighbor reprojection preserves source DN and QA bit values. The `time` coordinate records each scene's actual UTC acquisition time. Scenes acquired at the same time remain separate. Mosaicking and monthly compositing are separate operations.
 
-### 分块与压缩
+### Chunking and compression
 
-- 使用 **Zarr 格式 2**，压缩方式为 Blosc/Zstd，级别 5。
-- `data/valid` 默认 chunks 为 **`(1,1,512,512)`**：每块保存一景、一个波段、一个空间窗口。小于 512 像元的格网按实际尺寸分块。
-- 时间块长度为 1，新增场景不需要重写已提交的历史像元块；单波段分块便于按需读取。
-- 不同分辨率和变量类型分组保存，避免把 15 m 全色降为 30 m，或把 QA 与反射率混成同一数组。
+- The archive uses **Zarr format 2**, with Blosc/Zstd compression at level 5.
+- The default `data/valid` chunk shape is **`(1,1,512,512)`**. Each chunk holds one scene, one band, and one spatial window. Spatial dimensions smaller than 512 pixels use their actual size.
+- A time chunk length of 1 allows new scenes to be appended without rewriting committed pixel chunks. Separate band chunks support on-demand band reads.
+- Resolution and variable type determine the group. This preserves the 15 m panchromatic data and keeps quality flags separate from reflectance arrays.
 
-这种设计适合逐景追加和空间窗口读取。长期、多波段归档会产生较多小文件，跨大量日期读取小区域也需访问多个块。`plan` 提供未压缩数组字节数和 `data/valid` 块数量上限，便于预估规模；它们不代表实际磁盘占用或网络下载量。
+This layout supports scene-by-scene appends and spatial window reads. Long, multiband archives can produce many small files. Reading a small region over many dates also accesses multiple chunks. `plan` estimates the uncompressed array size and an upper bound on the number of `data/valid` chunks. Actual disk use and network transfer volume can differ from these estimates.
 
-### 提交、续传与来源记录
+### Commits, resume, and provenance
 
-每个产品库旁保存以下文件：
+Each product store has the following companion files and directories.
 
 ```text
-30m.zarr/                  # 分组数组
-30m.zarr.commits.json       # 已完成的场景及来源指纹
-30m.zarr.provenance/        # 逐景 STAC、MTL 和源栅格信息
-30m.zarr.lock               # 单写入者锁
+30m.zarr/                  # Grouped arrays
+30m.zarr.commits.json       # Committed scenes and source fingerprints
+30m.zarr.provenance/        # Per-scene STAC, MTL, and source raster information
+30m.zarr.lock               # Single-writer lock
 ```
 
-一景的各组数据写完并通过检查后，才更新提交记录。再次运行同一清单会跳过已提交且来源指纹一致的场景；失败场景清理未提交的尾部后重新写入，**续传粒度为场景**。提交记录或数组结构异常时停止处理，详细恢复边界见[存储设计](docs/DESIGN.md)。
+The commit ledger is updated after all groups for a scene have been written and checked. Running the same manifest again skips committed scenes with matching source fingerprints. For a failed scene, the software clears the uncommitted tail and writes the scene again. **Resume operates at scene level.** Processing stops if the commit ledger or array structure is inconsistent. [Storage design and recovery limits](docs/DESIGN.md)
 
-归档按观测时间和场景标识顺序追加，不支持插入到已归档历史中。读取期间应停止向同一个库写入。长期保存或迁移时，应一并保留 Zarr、提交记录、来源目录及冻结清单。
+Scenes are appended in order by observation time and scene identifier. Historical insertions are unsupported. Pause writes to a store while reading it. For long-term retention or migration, keep the Zarr store, commit ledger, provenance directory, and frozen manifest together.
 
-### 已落实的读写优化
+### Read and write optimizations
 
-- 每个波段复用数组句柄，每组集中写入波段元数据，减少重复访问。
-- 目录请求支持分页和有界重试；PC 临时签名按有效期复用，持久化来源记录时移除访问凭据。
-- 本地源目录每个作业只建立一次文件索引；读取前后和场景提交前检查源文件状态。
-- 写入前检查格网、波段、类型、分块和提交记录，防止不兼容数据追加到已有库。
+- Array handles are reused for each band, and band metadata is written together for each group to reduce repeated access.
+- Catalog requests support pagination and bounded retries. Planetary Computer signatures are reused within their validity period. Persisted source records omit access credentials.
+- Each job indexes the local source directory once. It checks source file state before and after reading and before committing each scene.
+- Before writing, the software checks the grid, bands, data types, chunks, and commit ledger for compatibility with the existing store.
 
-## Python 读取
+## Reading with Python
 
-读取 L1 多光谱原始 DN，并只计算一个小窗口：
+Read raw L1 multispectral DN and compute only a small window.
 
 ```python
 from landsat_grits.storage import open_group
@@ -238,21 +260,16 @@ finally:
     ds.close()
 ```
 
-读取 15 m 全色数据时，将 `open_group` 的组名 `"optical"` 改为 `"pan"`，并将两处 `bands="red"` 改为 `bands="pan"`。对于 L2 光学数据，先掩膜再按 `data * scale + offset` 转成地表反射率。
+To read 15 m panchromatic data, change the group name in `open_group` from `"optical"` to `"pan"` and change both occurrences of `bands="red"` to `bands="pan"`. For L2 optical data, apply the mask first, then convert to surface reflectance with `data * scale + offset`.
 
-`landsat_grits.reader.open_common_reflectance` 可从同格网的 `tm-l2`、`etm-l2`、`oli-l2` 读取六个公共反射率波段：`blue, green, red, nir08, swir16, swir22`，并应用有效性掩膜和比例系数。该接口仅接受 L2，**MSS L1 不进入公共 SR 视图**；它保留场景及轨道身份、检查格网一致性，不执行跨传感器光谱响应校正。建议指定 `track="WRS2/P122"`；已知多轨道默认拒绝，明确需要时设置 `allow_mixed_tracks=True`，仍逐景保留，不拼接像元。示例见[轨道读取说明](docs/OPTICAL_TRACKS.md)。
+`landsat_grits.reader.open_common_reflectance` reads six shared reflectance bands from `tm-l2`, `etm-l2`, and `oli-l2` stores on the same grid. These bands are `blue, green, red, nir08, swir16, swir22`. The reader applies the validity mask and scale factors. It accepts L2 products only, so **MSS L1 is excluded from the common SR view**. It preserves scene and track identity, checks grid consistency, and does not correct for differences in sensor spectral response. Specify a track such as `track="WRS2/P122"`. By default, the reader rejects input containing multiple known tracks. Set `allow_mixed_tracks=True` to read them together while keeping each scene separate, without mosaicking pixels. [Track reading examples](docs/OPTICAL_TRACKS.md)
 
-## 文档
+## Documentation
 
-| 文档 | 内容 |
-|---|---|
-| [GUI 使用说明](docs/GUI.md) | 启动、地图与图集、单位、图例及预览边界 |
-| [光学轨道读取](docs/OPTICAL_TRACKS.md) | Landsat 单景、单轨接口及多轨道规则 |
-| [详细使用说明](docs/USAGE.md) | 配置、续传、读取和运行约定 |
-| [存储设计](docs/DESIGN.md) | 格网、数组、提交与一致性约定 |
-| [数据源说明](docs/SOURCES.md) | 官方来源、产品范围、波段与标定依据 |
+Find guides for downloading, reading scenes, interpreting bands, and maintaining the archive in the [bilingual documentation index](docs/README.md). The detailed guides are in Chinese.
 
-## 许可与开发
+## License and development
 
-代码采用 [MIT](LICENSE)；卫星产品及外部格网遵循各自来源条件，见 [NOTICE](NOTICE.md)。
-[贡献与测试](CONTRIBUTING.md) · [首次发布说明](docs/RELEASE.md) · [变更记录](CHANGELOG.md)。
+The code is distributed under the MIT license. Satellite products and the external grid retain their respective source terms. [MIT license](LICENSE) · [Notices](NOTICE.md)
+
+[Contributing and testing](CONTRIBUTING.md) · [Release process](docs/RELEASE.md) · [v0.2.0b1 release notes](docs/RELEASE_NOTES_v0.2.0b1.md) · [Changelog](CHANGELOG.md)

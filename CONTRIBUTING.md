@@ -18,16 +18,41 @@ do not download satellite imagery. One optional historical compatibility check
 requires `LANDSAT_GRITS_LEGACY_MGRS` pointing at the exact historical grid table;
 ordinary CI skips it.
 
-Keep `tests/`, reusable validation tools, examples and `uv.lock` in Git so a fresh
-checkout can reproduce the checks. Ignore test outputs, caches and environments,
-not test source files. Optional full-tile checks live in `tooling/validation/`.
+## Repository layout
 
-Keep imagery, credentials, `.env` files and runtime logs out of commits.
-Save dated validation summaries, command logs and evidence receipts locally in
-`logs/YYYY-MM-DD/<run-name>/`; this directory is ignored by Git. Keep test counts
-and run histories out of the README. Record source paths and SHA-256 when archiving reports.
-Use `docs/` for maintained usage and design guides. Historical acceptance evidence
-and local `config/pilots/` settings are not part of the repository or distributions.
+| Directory | Contents |
+| --- | --- |
+| `src/landsat_grits/` | Installed Python package and CLI. The local viewer serves its HTML, JS and CSS from `web/` inside the package. |
+| `config/` | Reusable L1 and L2 job templates. Local pilot configurations belong in the ignored `config/pilots/`. |
+| `examples/` | The runnable offline demo, a Shenzhen download job and a Resolver configuration. The source distribution names these examples individually. |
+| [docs/](docs/README.md) | User guides, technical reference and release documentation, indexed by task. |
+| `tests/` | Offline regression tests. Use a dedicated temporary directory for generated data. |
+| [tooling/validation/](tooling/validation/README.md) and `tooling/release/` | Field validation and historical pilots in the first directory, release checks and installed-wheel smoke tests in the second. |
+| `assets/` and `.github/workflows/` | README artwork and GitHub automation, respectively. |
+
+## Public documentation and private records
+
+| Material | Where it belongs |
+| --- | --- |
+| English and Chinese READMEs, changelog, contributor guide and source notices | Repository root. Keep commands and band tables consistent across both READMEs. |
+| Maintained user guides, storage design, release procedure and version notes | The named files under `docs/`. The beta workflow uses its version notes when publishing. |
+| Instructions for reusable validation tools | `tooling/validation/README.md`. Use synthetic inputs or public scene identifiers in examples. |
+| Download skill | Maintain the instructions in [.agents/skills](.agents/skills/landsat-grits-download/SKILL.md). The [.agent/skills entry](.agent/skills/landsat-grits-download/SKILL.md) points there. Both ship in the source distribution. |
+| Pilot notebooks, run reports, screenshots, raw manifests and local configurations | Ignored local run directories. Keep dated reports under `logs/YYYY-MM-DD/<run-name>/` and retain evidence beside any files it references. |
+| Personal notes, support correspondence and old distribution candidates | A private archive outside the checkout. Keep original checksums with artifacts. |
+
+New Markdown is ignored by default. When adding a public guide, review its contents,
+list its path in `.gitignore` and the source distribution settings in `pyproject.toml`,
+and link it from the [documentation index](docs/README.md). Delete disposable copies only after verifying the
+retained original. Preserve unique evidence and files required to reproduce a run.
+
+Before a public push, review the staged filenames and diff locally. Check your Git
+display name and GitHub noreply address for commits and annotated tags.
+Build from a clean, reviewed checkout. Share the checked release artifacts. A ZIP of
+your working directory can include ignored files, Git objects and local credentials.
+Keep account paths, personal contact details and signed asset URLs out of examples,
+screenshots, commit messages and issue attachments. [Pre-push and release checks](docs/RELEASE.md)
+
 Changes to storage semantics need recovery and reader compatibility tests.
 
 CI builds both source and wheel distributions, installs the wheel in a fresh

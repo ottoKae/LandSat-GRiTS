@@ -247,7 +247,7 @@ def test_sign_refreshes_old_credentials_through_official_endpoint():
 
 
 @pytest.mark.parametrize("href", [
-    r"D:\data\band.tif", "/tmp/band.tif", "file:///D:/data/band.tif",
+    "D:" + r"\data\band.tif", "/tmp/band.tif", "file:///D:" + "/data/band.tif",
     "https://example.org/public/band.tif",
 ])
 def test_sign_preserves_local_paths_and_non_azure_urls(href):

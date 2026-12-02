@@ -21,12 +21,43 @@ __pycache__/
 
 # Local data, pilot configurations and historical run records
 /data/
+/source_scenes/
+/archives/
 /outputs/
 /logs/
 /config/pilots/
 /docs/evidence/
 /tooling/diagnostics/
+*.zarr/
+*.zarr.provenance/
+*.zarr.commits.json
+*.zarr.lock
+*.json.lock
+receipt-????????????????.json
 *.log
+/private/
+/docs/_work/
+github-support-request.txt
+
+# Public Markdown is opt-in. Keep draft notes and run reports local by default.
+*.[mM][dD]
+*.[mM][aA][rR][kK][dD][oO][wW][nN]
+!/README.md
+!/README.zh-CN.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/NOTICE.md
+!/docs/README.md
+!/docs/DESIGN.md
+!/docs/GUI.md
+!/docs/OPTICAL_TRACKS.md
+!/docs/QUICKSTART.md
+!/docs/RELEASE.md
+!/docs/RELEASE_NOTES_v0.2.0b1.md
+!/docs/RESOLVER.md
+!/docs/SOURCES.md
+!/docs/USAGE.md
+!/tooling/validation/README.md
 
 # Credentials and local editor settings
 .env
@@ -38,11 +69,23 @@ __pycache__/
 *.local.toml
 *.pem
 *.key
-/.aws/
-/.ssh/
-/.netrc
-/.pypirc
+.aws/
+.ssh/
+.netrc
+_netrc
+.git-credentials
+.pypirc
 /.idea/
 /.vscode/
 .DS_Store
 Thumbs.db
+
+# Publish only the download skill and its compatibility entry.
+/.agents/**
+!/.agents/skills/
+!/.agents/skills/landsat-grits-download/
+!/.agents/skills/landsat-grits-download/SKILL.md
+/.agent/**
+!/.agent/skills/
+!/.agent/skills/landsat-grits-download/
+!/.agent/skills/landsat-grits-download/SKILL.md
