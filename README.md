@@ -1,7 +1,4 @@
-<p align="center">
-  <img src="assets/logo.svg" width="156" height="156" alt="LandSat-GRiTS">
-</p>
-<h1 align="center">LandSat-GRiTS</h1>
+<h1 align="center"><img src="assets/logo.svg" width="224" height="203" alt="LandSat-GRiTS"></h1>
 <p align="center"><em>Archive Landsat Collection 2 on fixed MGRS grids. Read each scene by date and WRS track.</em></p>
 <p align="center"><strong>English</strong> | <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
 <p align="center">

@@ -1,7 +1,4 @@
-<p align="center">
-  <img src="assets/logo.svg" width="156" height="156" alt="LandSat-GRiTS">
-</p>
-<h1 align="center">LandSat-GRiTS</h1>
+<h1 align="center"><img src="assets/logo.svg" width="224" height="203" alt="LandSat-GRiTS"></h1>
 <p align="center"><em>在固定 MGRS 格网上归档 Landsat Collection 2，按日期和 WRS 轨道逐景读取。</em></p>
 <p align="center"><a href="README.md" lang="en">English</a> | <strong>简体中文</strong></p>
 <p align="center">
