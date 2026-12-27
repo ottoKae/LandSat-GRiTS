@@ -61,7 +61,7 @@ include = [
   "/.agents/skills/landsat-grits-download/SKILL.md",
   "/.agent/skills/landsat-grits-download/SKILL.md",
   "/tooling/validation",
-  "/tooling/release/*.py",
+  "/tooling/release/*.py", "/tooling/release/github-web-flow.gpg",
 ]
 
 [tool.pytest.ini_options]

@@ -1,11 +1,13 @@
 """Assert that a release includes runtime assets and excludes private pilot data."""
 import argparse
 import codecs
+import hashlib
 import os
 from pathlib import Path
 import re
 import subprocess
 import tarfile
+import tempfile
 import zipfile
 
 
@@ -90,6 +92,38 @@ def check_index(root):
     print("Staged Git content checks passed")
 
 
+# Only this maintainer's approved public address may appear as a GitHub merge author.
+MERGE_AUTHOR_SHA256 = "718715615d98b7069ae4a8e744e30533d02bded332d4e9be41da0d419d15d1b6"
+WEB_FLOW_SIGNER = b"968479A1AFF927E37D1A566BB5690EEEBB952194"
+
+
+def github_signed(git, oid):
+    """Check a GitHub web-flow signature offline, outside the user's keyring."""
+    git_dir = subprocess.check_output([*git, "rev-parse", "--absolute-git-dir"]).strip()
+    key = Path(__file__).with_name("github-web-flow.gpg")
+    with tempfile.TemporaryDirectory() as home:
+        Path(home, "pubring.gpg").write_bytes(key.read_bytes())
+        Path(home, "gpg.conf").write_text("no-autostart\nno-auto-key-retrieve\n", encoding="ascii")
+        # A relative GPG home also works with Git for Windows' bundled GnuPG.
+        result = subprocess.run(
+            ["git", "--no-replace-objects", "--git-dir", os.fsdecode(git_dir),
+             "-c", "gpg.openpgp.program=gpg", "verify-commit", "--raw", oid],
+            cwd=home, env=dict(os.environ, GNUPGHOME="."), capture_output=True,
+        )
+    marker = b"[GNUPG:] VALIDSIG " + WEB_FLOW_SIGNER + b" "
+    return result.returncode == 0 and any(row.startswith(marker) for row in result.stderr.splitlines())
+
+
+def approved_merge(git, oid, parents, name, author, committer_name, committer):
+    return (
+        len(parents.split()) == 2
+        and name == "ottoKae"
+        and (committer_name, committer) == ("GitHub", "noreply@github.com")
+        and hashlib.sha256(author.encode()).hexdigest() == MERGE_AUTHOR_SHA256
+        and github_signed(git, oid)
+    )
+
+
 def check_history(root):
     git = ["git", "--no-replace-objects", "-C", str(root)]
     if subprocess.check_output([*git, "rev-parse", "--is-shallow-repository"]).strip() == b"true":
@@ -98,10 +132,13 @@ def check_history(root):
     # A pull-request checkout can be detached from all local branch and tag refs.
     if subprocess.run([*git, "symbolic-ref", "--quiet", "HEAD"], stdout=subprocess.DEVNULL).returncode == 1:
         refs.append("HEAD")
-    commits = subprocess.check_output([*git, "log", "--no-show-signature", "--format=%ae%x00%ce", *refs])
+    fields = "%H%x00%P%x00%an%x00%ae%x00%cn%x00%ce"
+    commits = subprocess.check_output([*git, "log", "--no-show-signature", f"--format={fields}", *refs])
     for row in commits.decode(errors="replace").splitlines():
-        author, committer = row.split("\0")
-        assert public_email(author), "Review Git commit author email"
+        oid, parents, name, author, committer_name, committer = row.split("\0")
+        assert public_email(author) or approved_merge(
+            git, oid, parents, name, author, committer_name, committer
+        ), "Review Git commit author email"
         assert public_email(committer), "Review Git commit committer email"
     taggers = subprocess.check_output([*git, "for-each-ref", "--format=%(taggeremail:trim)", "refs/tags"])
     for email in taggers.decode(errors="replace").splitlines():
@@ -124,7 +161,7 @@ def check(root):
     with tarfile.open(sources[0]) as archive:
         names = [name.split("/", 1)[-1] for name in archive.getnames()]
         for required in ("LICENSE", "NOTICE.md", "README.md", "README.zh-CN.md", "assets/logo.svg",
-                         *PUBLIC_SKILLS,
+                         *PUBLIC_SKILLS, "tooling/release/github-web-flow.gpg",
                          "examples/offline_demo.py",
                          "tests/test_offline_demo.py", "tooling/release/smoke_installed.py",
                          "docs/USAGE.md", "tooling/validation/download.py",

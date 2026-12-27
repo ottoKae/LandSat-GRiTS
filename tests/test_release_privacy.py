@@ -1,4 +1,5 @@
 """Exercise the release checker against real archive members, without private data."""
+import hashlib
 import importlib.util
 import os
 from pathlib import Path
@@ -131,6 +132,41 @@ def test_history_checks_raw_emails_on_branches_and_tags(tmp_path, role, message)
     checker.check_history(tmp_path)
 
 
+def test_public_merge_author_is_scoped(monkeypatch):
+    address = "maintainer" + "@sensitive.example.edu"
+    monkeypatch.setattr(checker, "MERGE_AUTHOR_SHA256", hashlib.sha256(address.encode()).hexdigest())
+    monkeypatch.setattr(checker, "github_signed", lambda git, oid: oid == "verified")
+    fields = dict(git=[], oid="verified", parents="base head", name="ottoKae", author=address,
+                  committer_name="GitHub", committer="noreply@github.com")
+    assert checker.approved_merge(**fields)
+    for change in (
+        {"parents": ""}, {"parents": "base"}, {"parents": "a b c"}, {"oid": "unsigned"},
+        {"author": "other" + "@sensitive.example.edu"}, {"name": "another-user"},
+        {"committer_name": "local"}, {"committer": address},
+    ):
+        assert not checker.approved_merge(**(fields | change))
+    assert not checker.public_email(address)
+    with pytest.raises(AssertionError, match="Review private content"):
+        checker.check_public_text("README.md", address.encode())
+
+
+def test_unsigned_merge_cannot_impersonate_github(tmp_path, monkeypatch):
+    git = ["git", "-C", str(tmp_path), "-c", "commit.gpgsign=false"]
+    address = "maintainer" + "@sensitive.example.edu"
+    monkeypatch.setattr(checker, "MERGE_AUTHOR_SHA256", hashlib.sha256(address.encode()).hexdigest())
+    identity = dict(os.environ, GIT_AUTHOR_NAME="ottoKae", GIT_AUTHOR_EMAIL="author@example.org",
+                    GIT_COMMITTER_NAME="GitHub", GIT_COMMITTER_EMAIL="noreply@github.com")
+    subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "Initial"], env=identity, check=True)
+    subprocess.run([*git, "switch", "-qc", "feature"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "Feature"], env=identity, check=True)
+    subprocess.run([*git, "switch", "-q", "main"], check=True)
+    subprocess.run([*git, "merge", "--no-ff", "-qm", "Merge", "feature"], check=True,
+                   env=dict(identity, GIT_AUTHOR_EMAIL=address))
+    with pytest.raises(AssertionError, match="Review Git commit author email"):
+        checker.check_history(tmp_path)
+
+
 @pytest.mark.parametrize("kind", ["wheel", "sdist", "wheel-name", "sdist-name"])
 def test_artifact_checker_reads_member_contents(tmp_path, kind):
     source = Path(__file__).parents[1]
@@ -151,7 +187,7 @@ def test_artifact_checker_reads_member_contents(tmp_path, kind):
             "examples/offline_demo.py", "tests/test_offline_demo.py",
             "tooling/release/smoke_installed.py", "docs/USAGE.md", "tooling/validation/download.py",
             "tooling/validation/prepare_pilot.py", "tooling/validation/verify_full_tile.py",
-            "tooling/validation/append_second_path.py",
+            "tooling/validation/append_second_path.py", "tooling/release/github-web-flow.gpg",
         ):
             archive.add(source / name, arcname="example/" + name)
         if kind.startswith("sdist"):
