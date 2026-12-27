@@ -48,6 +48,9 @@ retained original. Preserve unique evidence and files required to reproduce a ru
 
 Before a public push, review the staged filenames and diff locally. Check your Git
 display name and GitHub noreply address for commits and annotated tags.
+The history check accepts the maintainer's approved public address as an author
+only on two-parent merges signed by GitHub. Verification uses Git, GnuPG and the
+[bundled public key](tooling/release/github-web-flow.gpg) offline.
 Build from a clean, reviewed checkout. Share the checked release artifacts. A ZIP of
 your working directory can include ignored files, Git objects and local credentials.
 Keep account paths, personal contact details and signed asset URLs out of examples,

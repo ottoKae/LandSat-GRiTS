@@ -1,70 +1,193 @@
-<h1 align="center"><img src="assets/logo.svg" width="224" height="203" alt="LandSat-GRiTS"></h1>
-<p align="center"><em>A Landsat Collection 2 spatiotemporal data cube ready for direct agentic access.</em><br>
-<em>Landsat observations since 1972, grouped by sensor and product level.</em></p>
+<p align="center"><img src="assets/logo.svg" width="224" height="203" alt="LandSat-GRiTS"></p>
+<p align="center">
+  <strong>Build a local Landsat cube on a fixed grid.</strong><br>
+  <em>Explore decades of imagery by date and track.</em>
+</p>
 <p align="center"><strong>English</strong> | <a href="README.zh-CN.md" lang="zh-CN">简体中文</a></p>
 <p align="center">
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%E2%80%933.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12–3.13"></a>
-  <a href="https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1"><img src="https://img.shields.io/badge/version-0.2.0b1-orange" alt="Beta release 0.2.0b1"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-237C73" alt="MIT license"></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/CLI-landsat--grits-FE7402" alt="landsat-grits CLI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-27864B" alt="MIT code license"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml"><img src="https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml/badge.svg?branch=main" alt="Main branch CI"></a>
-  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Windows-0078D4" alt="Tested on Windows"></a>
-  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&amp;logoColor=black" alt="Tested on Linux"></a>
-  <a href="#download-with-an-agent"><img src="https://img.shields.io/badge/Agent_Skill-Download-237C73" alt="Download with an agent"></a>
+  <a href="docs/SOURCES.md"><img src="https://img.shields.io/badge/Landsat-C2-042566" alt="Landsat Collection 2"></a>
+  <a href="#mgrs-grids-and-zarr-design"><img src="https://img.shields.io/badge/MGRS-UTM-237C73" alt="MGRS / UTM"></a>
+  <a href="#archive-layout-and-bands"><img src="https://img.shields.io/badge/Zarr-v2-6B51A3" alt="Zarr v2"></a>
 </p>
+<p align="center"><a href="#shenzhen-bay-through-landsat">Shenzhen</a> · <a href="#quick-start">Start</a> · <a href="#download-and-verify">Download</a> · <a href="#reading-with-python">Read</a> · <a href="#documentation">Docs</a></p>
 
 ---
 
-**LandSat-GRiTS archives Landsat Collection 2 imagery as Zarr time series on fixed MGRS grids.** It follows the S1-GRiTS approach. The archive defines the spatial grid first, reprojects each scene to it, and stacks the scenes along **`(time, bands, x, y)`**.
+🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** archives individual Landsat scenes for the [GRiTS Data Cubes](https://github.com/ottoKae#-grits-data-cubes) series. The USGS Landsat record begins in 1972. Choose an MGRS tile to reproject scenes onto a fixed UTM grid. The local cube groups observations by sensor family and processing level.
 
-## Download with an agent
+🌍 Read MSS L1 and modern L2 from Microsoft Planetary Computer. Import modern L1 locally or opt into [paid access](#data-sources-and-costs).<br>
+📦 Review the scene list first. Rerun a manifest to skip scenes with matching fingerprints already in Zarr.<br>
+🔎 Keep original band numbers, quality flags, validity masks and provenance. Read by scene, track or pixel.<br>
+💬 Use the CLI or ask an [agent](#download-with-an-agent) to count scenes and save a manifest.
 
-Open this repository in Codex and ask for the tile, dates and product you need. For example:
+## Shenzhen Bay through LandSat
 
-> Download Landsat 9 surface reflectance for Shenzhen tile 49QHE on 2025-12-17. Save it to `outputs/shenzhen-l2` and verify the archive.
+Which years have Landsat imagery for tile **49QHE**, which includes Shenzhen Bay? The Microsoft Planetary Computer catalogue lists scenes for **every year from 1973 through 2026**. The **5,588 scenes** fall on **2,918 distinct UTC dates**.
 
-To check coverage before downloading:
+<p align="center">
+  <a href="assets/shenzhen-bay-landsat.svg">
+    <picture>
+      <source media="(max-width: 600px)" srcset="assets/shenzhen-bay-landsat-mobile.svg">
+      <img src="assets/shenzhen-bay-landsat.svg" alt="Four views of Shenzhen Bay in 1973, 2001, 2010 and 2025. The catalogue lists scenes for tile 49QHE in every year from 1973 through 2026, with 205 MSS L1, 1,962 TM L2, 1,786 ETM+ L2 and 1,635 OLI L2 scenes." width="100%">
+    </picture>
+  </a>
+</p>
 
-> Count the Landsat 9 L2 scenes for tile 49QHE on 2025-12-17. Save the manifest and stop before downloading imagery.
+**The year grid covers the whole tile.** A bright cell marks a year with at least one intersecting scene for that product. Narrowing the search to the 15.36 km square shown above gives **4,086 scenes**. Some scenes cover only part of the area or contain clouds.
 
-Codex can select the [download skill](.agents/skills/landsat-grits-download/SKILL.md) automatically, or you can name it with `$landsat-grits-download`. Agents that use the singular directory can open the [.agent/skills entry](.agent/skills/landsat-grits-download/SKILL.md). For a terminal-only workflow, follow the [CLI example below](#standalone-installation-and-examples).
+Vegetation generally appears red. The 1973 MSS image uses its own digital number (DN) stretch. The three L2 views share a surface reflectance scale.
 
-## Scene archives
+<details>
+<summary>Catalogue search, counts by product and display settings</summary>
 
-The archive groups scenes by **sensor family and product level**, preserving each product's full set of spectral measurement bands and quality flags. It supports MSS, TM, ETM+, and OLI/TIRS aboard Landsat 1–5 and 7–9. Landsat 6 failed to reach orbit and acquired no imagery. The default archive stores Level-1 (L1) data. Separate Level-2 (L2) archives hold surface reflectance and surface temperature.
+The search used the Microsoft Planetary Computer [Landsat Collection 2 L1](https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l1) and [L2](https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2) catalogues. Counts use acquisition dates through **2026-12-27 19:40 UTC**. The earliest match was 1973-10-31 and the latest was 2026-12-20. The 2026 count covers only the period up to the cutoff.
 
-The software supports local archiving on a single machine, frozen source manifests, scene-level resume, on-demand reads with xarray/Dask, and a local web GUI. Historical coverage depends on upstream product availability and the configured date range. A mission's inclusion in the supported list describes what the software can archive.
+| Product | Years with scenes | Scenes | UTC dates |
+|---|---|---:|---:|
+| MSS L1 | 1973–1985 | 205 | 172 |
+| TM L2 | 1986–2011 | 1,962 | 998 |
+| ETM+ L2 | 1999–2023 | 1,786 | 928 |
+| OLI L2 | 2013–2026 | 1,635 | 834 |
 
-**Reading individual scenes and tracks within a tile.** Use `list_tracks → list_scenes → open_scene` to select a source explicitly, or `open_track` to read a single-track time series. A Landsat track identifies the WRS system and path. Each scene retains its row separately. Gaps stay unfilled, even when another track or date has coverage. [Optical track guide](docs/OPTICAL_TRACKS.md)
+Count distinct scenes separately even when they share a date. Count each UTC date once across all four products because different sensors can observe the tile on the same day. Each bright cell indicates presence. For example, 1985 has one scene and 2023 has 250.
 
-**Daily composites within a tile.** The optional GRiTS-Resolver `OpticalDailyResolver` groups archived scenes by UTC day and can combine different tracks on the same day. After quality filtering, it selects a complete band group per pixel and retains the source index, scene ID, track, and actual acquisition time. Daily composites can be exported to a separate `(time,bands,y,x)` Zarr store while preserving the original scene archives. The resolver applies scene-specific coefficients to return L2 physical quantities. L1 products such as MSS retain their digital numbers (DN), and missing pixels remain invalid. [Resolver setup, quality rules, and limitations](docs/RESOLVER.md)
+**Search the catalogue only.** Send a `POST` request to `/search` on the [STAC API](https://planetarycomputer.microsoft.com/api/stac/v1) for collections `landsat-c2-l1` and `landsat-c2-l2`. Set `datetime` to `1972-01-01T00:00:00Z/2026-12-27T19:40:00Z` and use the WGS84 polygon of 49QHE for `intersects`. Leave cloud cover unfiltered, follow all `next` links and deduplicate by collection and item ID. This requires metadata only. You can also change the dates, missions and products in [Download and verify](#download-and-verify) and stop after `plan`, which writes a scene manifest. Counts may change as the catalogue is updated.
 
-## Standalone installation and examples
+**The four image panels** use [USGS Landsat Collection 2](docs/SOURCES.md) data accessed via Microsoft Planetary Computer. In the `scene_id` returned by `list_scenes`, the collection name and a slash precede each item ID below.
 
-**First beta release, 0.2.0b1, under the MIT license.** Downloading, archiving, reading, and the single-scene GUI run independently of other GRiTS repositories. The optional GRiTS-Resolver provides daily, monthly, and annual composites. [Companion installation guide](docs/RESOLVER.md)
+| Product | STAC item ID |
+|---|---|
+| `mss-l1` | `LM01_L1TP_131044_19731225_02_T2` |
+| `etm-l2` | `LE07_L2SP_122044_20011120_02_T1` |
+| `tm-l2` | `LT05_L2SP_122044_20101223_02_T1` |
+| `oli-l2` | `LC09_L2SP_122044_20251208_02_T1` |
 
-From the repository directory, using Python 3.12 or 3.13, run
+1. Select the `optical` group of each scene with `open_scene`. The window starts at the upper-left corner (799980, 2500020) m in EPSG:32649 and measures 15.36 km on each side. Use `window=(0, 0, 256, 256)` for MSS and `(0, 0, 512, 512)` for the other three scenes. Transpose the spatial axes from `(x, y)` to `(y, x)` for display.
+2. Map `nir08, red, green` to RGB. Display only pixels where all three bands have `valid=True`. The four panels use no additional cloud filter.
+3. Stretch MSS DN over 13–112, 28–90 and 40–75 for the three channels. For L2, compute reflectance with each scene's per-band `data * scale + offset`. Use 0.008–0.400, 0.016–0.260 and 0.022–0.230 for all three L2 views. Normalise each channel, clip to [0, 1] and raise to the power 0.82. Use these images to inspect coastal features. Quantitative comparisons across sensors require additional checks, including spectral response.
+
+</details>
+
+<a name="standalone-installation-and-examples"></a>
+
+## Quick start
+
+Use Python 3.12 or 3.13 from the repository root. Installing dependencies may require a network connection. The two-scene example runs offline after installation. Choose an output directory that does not yet exist.
+
+On Windows, keep the checkout and output paths short. Zarr adds longer temporary filenames during writes.
 
 ```sh
 python -m pip install .
 python examples/offline_demo.py --output outputs/offline-demo
+landsat-grits verify outputs/offline-demo/manifest.json
+```
+
+Look for `"manifest_satisfied": true` and `"missing_scenes": []`. The demo uses **synthetic 64 × 64 pixel arrays** for 1 and 2 January 2025. The tile ID `31NEA` labels the test window.
+
+```sh
 landsat-grits gui outputs/offline-demo/archive
 ```
 
-Open http://127.0.0.1:8765 in a browser. The offline example uses synthetic data for two dates to check the installation. With uv, run `uv sync --locked` first, then prefix the demo and GUI commands with `uv run`.
+Switch dates in the [local viewer](http://127.0.0.1:8765) and press `Ctrl+C` to stop the server. You can also [read the two values in Python](#reading-with-python). With uv, install with `uv sync --locked` and prefix subsequent commands with `uv run`.
 
-For real imagery, prepare the grid, freeze the selection, then download and verify the scenes.
+## Reading with Python
+
+After the offline demo, read red surface reflectance at the same pixel on both dates.
+
+```python
+from landsat_grits.reader import list_scenes
+from landsat_grits.storage import open_group
+
+path = "outputs/offline-demo/archive/31NEA/oli-l2/30m.zarr"
+for scene in list_scenes(path):
+    print(scene["time"], scene["scene_id"])
+
+with open_group(path, "optical") as ds:
+    pixel = ds.sel(bands="red").isel(x=0, y=20)
+    sr = pixel.data.where(pixel.valid) * pixel.scale + pixel.offset
+    print(sr.compute().values)
+```
+
+The two records are dated 2025-01-01 and 2025-01-02. Expect approximately `[NaN, 0.12175]`. The first pixel is invalid. For the second, the code applies the validity mask and the scene’s scale and offset. Check QA as well when using real imagery.
+
+<details>
+<summary>Read a 256 × 256 pixel window from an existing L1 archive</summary>
+
+Replace the sample path with your own OLI L1 store.
+
+Read raw L1 multispectral DN and compute only a small window.
+
+```python
+from landsat_grits.storage import open_group
+
+ds = open_group("outputs/archive/50RKV/oli-l1/30m.zarr", "optical")
+try:
+    print(ds.data.dims)  # ('time', 'bands', 'x', 'y')
+    window = ds.isel(time=slice(0, 1), x=slice(0, 256), y=slice(0, 256))
+    red_dn = window.data.sel(bands="red").where(
+        window.valid.sel(bands="red")
+    ).compute()
+finally:
+    ds.close()
+```
+
+To read 15 m panchromatic data, change the group name in `open_group` from `"optical"` to `"pan"` and change both occurrences of `bands="red"` to `bands="pan"`. For L2 optical data, apply the mask first, then convert to surface reflectance with `data * scale + offset`.
+
+</details>
+
+<details>
+<summary>Read common L2 bands across sensors</summary>
+
+`landsat_grits.reader.open_common_reflectance` reads six shared reflectance bands from `tm-l2`, `etm-l2`, and `oli-l2` stores on the same grid. These bands are `blue, green, red, nir08, swir16, swir22`. The reader applies the validity mask and scale factors. It accepts L2 products only, so **MSS L1 is excluded from the common SR view**. It preserves scene and track identity, checks grid consistency, and does not correct for differences in sensor spectral response. Specify a track such as `track="WRS2/P122"`. By default, the reader rejects input containing multiple known tracks. Set `allow_mixed_tracks=True` to read them together while keeping each scene separate, without mosaicking pixels. [Track reading examples](docs/OPTICAL_TRACKS.md)
+
+</details>
+
+## Download and verify
+
+The [Shenzhen configuration](examples/shenzhen_l2.yaml) selects Landsat 9 `oli-l2` on **2025-12-17**. This example downloads one day. The OLI panel above shows **2025-12-08**.
+
+First fetch the grid metadata and search the catalogue online. This freezes the scene list without transferring image pixels.
 
 ```sh
 landsat-grits grid --tiles 49QHE --output data/mgrs.parquet
 landsat-grits plan examples/shenzhen_l2.yaml --manifest outputs/shenzhen-plan.json
+```
+
+Skip `grid` if you already have the matching grid. Use a new filename for each new plan. Inspect `scene_counts` and `estimated_uncompressed_array_bytes` in the manifest. The latter estimates uncompressed array size. Network transfers and disk usage will differ.
+
+After checking the selection, build the full tile in `outputs/shenzhen-l2`.
+
+```sh
 landsat-grits run outputs/shenzhen-plan.json
 landsat-grits verify outputs/shenzhen-plan.json
 landsat-grits gui outputs/shenzhen-l2
 ```
 
-`grid` retrieves the official grid metadata. `plan` searches the source catalog. Image downloads begin with `run`. The quickstart covers virtual environments, offline grid conversion, local L1 imports, and path conventions. [Full quickstart](docs/QUICKSTART.md)
+After an interruption, repeat the same `run` command. It skips committed scenes with matching fingerprints. `verify` checks the frozen selection. Inspect `no_matching_catalog_scenes` too, since an empty selection can pass verification. Check cloud flags and spatial coverage before analysis.
+
+For another area or period, prepare the grid, copy the YAML file and change `mgrs_path`, `tiles`, the dates and `output`. Paths in the YAML resolve relative to that file. CLI paths resolve relative to your working directory. The [full quickstart](docs/QUICKSTART.md) covers virtual environments, offline grid conversion and local L1 imports.
+
+## Download with an agent
+
+Open the checkout in Codex with the CLI installed and local command execution enabled. You can invoke [`$landsat-grits-download`](.agents/skills/landsat-grits-download/SKILL.md) directly. Tools using the singular directory can use the [.agent entry](.agent/skills/landsat-grits-download/SKILL.md).
+
+> Count the Landsat 9 L2 scenes for Shenzhen tile 49QHE on 2025-12-17. Save the manifest, report the estimated array size and stop before downloading pixels.
+
+After checking the selection, ask the agent to reuse the manifest.
+
+> Download the scenes in that manifest to the configured `outputs/shenzhen-l2` directory. Verify the archive and report any missing scenes or products with no matches.
+
+## Scene archives
+
+LandSat-GRiTS supports MSS, TM, ETM+ and OLI/TIRS on Landsat 1–5 and 7–9. Landsat 6 did not reach orbit. The default is Level-1 (L1). Separate Level-2 (L2) stores hold surface reflectance and surface temperature where available. Groups use **`(time, bands, x, y)`** and keep scenes from the same day separate. Coverage depends on the location, period and upstream products.
+
+- **Read one scene or track.** Locate observations with `list_tracks` and `list_scenes`, then select a scene with `open_scene` or read a series with `open_track`. The WRS system and path identify a track. Each scene retains its row. Gaps stay unfilled. [Optical track guide](docs/OPTICAL_TRACKS.md)
+- **Make composites when needed.** The downloader, reader and local GUI work independently. Optional [GRiTS-Resolver](docs/RESOLVER.md) provides daily, monthly and annual composites. Its `OpticalDailyResolver` can combine tracks within a UTC day. After quality screening it selects a complete band group per pixel and retains the source index, scene ID, track and acquisition time. L2 uses per-scene coefficients and L1 products such as MSS retain DN. Missing pixels remain invalid. Export composites to a separate `(time, bands, y, x)` Zarr store.
 
 ## Choosing between L1 and L2
 
@@ -116,6 +239,9 @@ The archive hierarchy is **`MGRS tile / sensor family and product level / Zarr s
 - Within a product, the `optical`, `thermal`, `pan`, `ancillary`, and `qa` groups retain the corresponding data types and delivered pixel spacings.
 - The `bands` coordinate uses names such as `red` and `nir08`. The `source_band(time,bands)` field preserves the original band identifier. Spectral response can vary across sensors even when a band shares the same name.
 
+<details>
+<summary>View L1 bands for MSS, TM, ETM+ and OLI/TIRS</summary>
+
 ### Level-1 native-band archive
 
 L1 is the default. The band counts below exclude QA. [Default configuration](config/example.yaml)
@@ -150,6 +276,11 @@ The table maps every native L1 spectral band to its Zarr band name. A dash indic
 
 The spacings listed here are those of the **delivered Collection 2 products**. MSS is delivered at 60 m. Thermal infrared products are delivered at 30 m, while the native thermal detector resolutions for TM, ETM+, and TIRS are 120, 60, and 100 m, respectively. The panchromatic group retains its 15 m spacing on a separately constructed grid over the MGRS extent.
 
+</details>
+
+<details>
+<summary>View L2 reflectance, temperature and ancillary bands</summary>
+
 ### Level-2 surface reflectance and temperature archives
 
 The optional L2 configuration still archives early MSS observations as `mss-l1` because MSS has no official Collection 2 Level-2 product. All groups in the following L2 products use 30 m pixel spacing. [Example L2 configuration](config/example_l2.yaml)
@@ -164,6 +295,11 @@ The 8 ST ancillary variables are `ST_QA`, `ST_TRAD`, `ST_URAD`, `ST_DRAD`, `ST_A
 
 L2 omits L1's panchromatic, cirrus, and native B11 channels and is archived independently. Reflectance-only L2SR scenes are retained, with fill values and `present=false` for unavailable temperature and ancillary variables. The band registry defines the full set of variable names, units, and scale factors. You can also inspect it with `landsat-grits bands`. [Band registry](src/landsat_grits/bands.py)
 
+</details>
+
+<details>
+<summary>View scaling and quality flags</summary>
+
 ### Values and quality flags
 
 | Variable group | Stored values and types | Interpretation when reading |
@@ -177,6 +313,8 @@ L2 omits L1's panchromatic, cirrus, and native B11 channels and is archived inde
 Both levels retain the source product's integer values on disk. `open_group` returns those integers together with the fields needed to interpret them. For L2, apply the `valid` mask first, then convert with `data × scale + offset`. **`valid` records pixel validity. Cloud and quality screening require the QA flags.** Zero is a valid QA_RADSAT value. For L1 spectral bands, `scale=1, offset=0, unit=DN` indicates storage in DN. Physical calibration to reflectance or temperature requires coefficients from the original MTL metadata.
 
 Variables can have different valid ranges. Use the measurement band's `valid` mask to establish image coverage. A valid zero in a quality band alone establishes neither image coverage nor clear-sky conditions.
+
+</details>
 
 ## MGRS grids and Zarr design
 
@@ -209,6 +347,9 @@ Each `.zarr` is a directory containing arrays, metadata, and compressed chunks. 
 
 `x` increases eastward and `y` decreases southward. Before writing, the software transposes conventional `(y,x)` rasters to `(x,y)`. Nearest-neighbor reprojection preserves source DN and QA bit values. The `time` coordinate records each scene's actual UTC acquisition time. Scenes acquired at the same time remain separate. Mosaicking and monthly compositing are separate operations.
 
+<details>
+<summary>View chunking, scene commits, recovery and provenance</summary>
+
 ### Chunking and compression
 
 - The archive uses **Zarr format 2**, with Blosc/Zstd compression at level 5.
@@ -240,31 +381,13 @@ Scenes are appended in order by observation time and scene identifier. Historica
 - Each job indexes the local source directory once. It checks source file state before and after reading and before committing each scene.
 - Before writing, the software checks the grid, bands, data types, chunks, and commit ledger for compatibility with the existing store.
 
-## Reading with Python
-
-Read raw L1 multispectral DN and compute only a small window.
-
-```python
-from landsat_grits.storage import open_group
-
-ds = open_group("outputs/archive/50RKV/oli-l1/30m.zarr", "optical")
-try:
-    print(ds.data.dims)  # ('time', 'bands', 'x', 'y')
-    window = ds.isel(time=slice(0, 1), x=slice(0, 256), y=slice(0, 256))
-    red_dn = window.data.sel(bands="red").where(
-        window.valid.sel(bands="red")
-    ).compute()
-finally:
-    ds.close()
-```
-
-To read 15 m panchromatic data, change the group name in `open_group` from `"optical"` to `"pan"` and change both occurrences of `bands="red"` to `bands="pan"`. For L2 optical data, apply the mask first, then convert to surface reflectance with `data * scale + offset`.
-
-`landsat_grits.reader.open_common_reflectance` reads six shared reflectance bands from `tm-l2`, `etm-l2`, and `oli-l2` stores on the same grid. These bands are `blue, green, red, nir08, swir16, swir22`. The reader applies the validity mask and scale factors. It accepts L2 products only, so **MSS L1 is excluded from the common SR view**. It preserves scene and track identity, checks grid consistency, and does not correct for differences in sensor spectral response. Specify a track such as `track="WRS2/P122"`. By default, the reader rejects input containing multiple known tracks. Set `allow_mixed_tracks=True` to read them together while keeping each scene separate, without mosaicking pixels. [Track reading examples](docs/OPTICAL_TRACKS.md)
+</details>
 
 ## Documentation
 
-Find guides for downloading, reading scenes, interpreting bands, and maintaining the archive in the [bilingual documentation index](docs/README.md). The detailed guides are in Chinese.
+[Quickstart](docs/QUICKSTART.md) · [Local viewer](docs/GUI.md) · [Tracks and scenes](docs/OPTICAL_TRACKS.md) · [Data sources](docs/SOURCES.md) · [Bilingual index](docs/README.md)
+
+The detailed guides are in Chinese. Current beta [v0.2.0b1](https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1). See the [Windows and Linux CI configuration](.github/workflows/ci.yml) and [workflow runs](https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml).
 
 ## License and development
 

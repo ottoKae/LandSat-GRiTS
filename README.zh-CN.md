@@ -1,77 +1,193 @@
-<h1 align="center"><img src="assets/logo.svg" width="224" height="203" alt="LandSat-GRiTS"></h1>
-<p align="center"><em>可供智能体直接访问的 Landsat Collection 2 时空数据立方体。</em><br>
-<em>Landsat 观测最早可追溯至 1972 年，按传感器和产品级别分组。</em></p>
+<p align="center"><img src="assets/logo.svg" width="224" height="203" alt="LandSat-GRiTS"></p>
+<p align="center">
+  <strong>按固定格网构建 Landsat 时序数据立方体。</strong><br>
+  <em>按日期和轨道查看同一地点的多年影像。</em>
+</p>
 <p align="center"><a href="README.md" lang="en">English</a> | <strong>简体中文</strong></p>
 <p align="center">
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%E2%80%933.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12–3.13"></a>
-  <a href="https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1"><img src="https://img.shields.io/badge/version-0.2.0b1-orange" alt="测试版 0.2.0b1"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-237C73" alt="MIT 许可证"></a>
+  <a href="#快速开始"><img src="https://img.shields.io/badge/CLI-landsat--grits-FE7402" alt="landsat-grits CLI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-27864B" alt="MIT 代码许可"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml"><img src="https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml/badge.svg?branch=main" alt="主分支持续集成状态"></a>
-  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Windows-0078D4" alt="已在 Windows 测试"></a>
-  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/Linux-FCC624?logo=linux&amp;logoColor=black" alt="已在 Linux 测试"></a>
-  <a href="#用自然语言下载"><img src="https://img.shields.io/badge/Agent_Skill-Download-237C73" alt="用自然语言下载"></a>
+  <a href="docs/SOURCES.md"><img src="https://img.shields.io/badge/Landsat-C2-042566" alt="Landsat Collection 2"></a>
+  <a href="#mgrs-格网与-zarr-设计"><img src="https://img.shields.io/badge/MGRS-UTM-237C73" alt="MGRS / UTM"></a>
+  <a href="#数据组织与波段"><img src="https://img.shields.io/badge/Zarr-v2-6B51A3" alt="Zarr v2"></a>
 </p>
+<p align="center"><a href="#landsat看深圳湾">深圳湾</a> · <a href="#快速开始">快速开始</a> · <a href="#下载与核验">下载</a> · <a href="#python-读取">读时序</a> · <a href="#文档">文档</a></p>
 
 ---
 
-**LandSat-GRiTS 将 Landsat Collection 2 影像整理为固定 MGRS 格网上的 Zarr 时间序列。** 仓库沿用 S1-GRiTS 的思路：先确定空间格网，再逐景重投影，按 **`(time, bands, x, y)`** 堆叠。
+🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** 是 [GRiTS Data Cubes](https://github.com/ottoKae#-grits-data-cubes) 系列的 Landsat 逐景归档工具。USGS 的 Landsat 观测始于 1972 年。选择一块 MGRS 瓦片，将历年影像重投影到固定的 UTM 格网，按传感器和处理级别在本地建库。
 
-## 用自然语言下载
+🌍 从 Microsoft Planetary Computer 读取 MSS L1 和现代 L2 影像。现代 L1 可本地导入或选用[付费访问](#数据来源与费用)。<br>
+📦 先查看场景清单，再逐景写入 Zarr。重跑同一清单会跳过已提交且来源指纹一致的场景。<br>
+🔎 保留原始波段编号、质量标志、有效掩膜和来源，按场景、轨道或像元读取时序。<br>
+💬 可用命令行操作，或让[智能体](#用自然语言下载)先查景数、保存清单。
 
-在 Codex 中打开本仓库，说清瓦片、日期和产品即可。例如：
+## LandSat看深圳湾
 
-> 下载深圳瓦片 49QHE 在 2025-12-17 的 Landsat 9 地表反射率，保存到 `outputs/shenzhen-l2`，完成后核验归档。
+深圳湾所在的 **49QHE** 瓦片，哪些年份能查到 Landsat 影像？Microsoft Planetary Computer 在线目录显示，**1973–2026 年每年都有记录**，共 **5,588 景**，分布在 **2,918 个 UTC 观测日**。
 
-如果想先了解覆盖情况，可以这样说：
+<p align="center">
+  <a href="assets/shenzhen-bay-landsat.zh-CN.svg">
+    <picture>
+      <source media="(max-width: 600px)" srcset="assets/shenzhen-bay-landsat-mobile.zh-CN.svg">
+      <img src="assets/shenzhen-bay-landsat.zh-CN.svg" alt="深圳湾同一窗口的 1973、2001、2010 和 2025 年假彩色影像。49QHE 在线目录在 1973–2026 年逐年有记录，含 MSS L1 205 景、TM L2 1,962 景、ETM+ L2 1,786 景和 OLI L2 1,635 景。" width="100%">
+    </picture>
+  </a>
+</p>
 
-> 查询 49QHE 在 2025-12-17 有几景 Landsat 9 L2 影像，保存清单，先不下载像元。
+**年份条统计整块瓦片**，亮格表示该年有至少一景影像与瓦片相交。把检索范围缩小到上图 15.36 km 见方的深圳湾窗口，可查到 **4,086 景**。相交的影像可能只覆盖部分区域，也可能有云。
 
-Codex 可自动选择[下载技能](.agents/skills/landsat-grits-download/SKILL.md)，也可用 `$landsat-grits-download` 点名调用。使用单数目录的工具可打开 [.agent/skills 入口](.agent/skills/landsat-grits-download/SKILL.md)。直接使用终端请见下方的[命令行示例](#独立安装与示例)。
+四幅图中，红色多为植被。1973 年的 MSS 按数字量化值（DN）单独拉伸，三幅 L2 共用地表反射率色标。
 
-## 逐景归档
+<details>
+<summary>查看在线检索范围、分产品统计和制图方法</summary>
 
-数据**按传感器族与产品级别分组**，保留对应产品的全部光谱测量波段及质量标志。支持 Landsat 1–5、7–9 的 MSS、TM、ETM+、OLI/TIRS；Landsat 6 未成功入轨，没有影像。默认归档 Level-1（L1），也支持独立归档 Level-2（L2）地表反射率和地表温度。
+通过 Microsoft Planetary Computer 的 [Landsat Collection 2 L1](https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l1) 和 [L2](https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2) 目录查询。按采集时间检索至 **2026-12-27 19:40 UTC**，2026 年为截至该时刻的结果。最早一景摄于 1973-10-31，最新一景摄于 2026-12-20。
 
-当前支持单机本地归档、来源清单冻结、场景级续传、xarray/Dask 按需读取，以及本地网页 GUI。完整历史覆盖取决于上游产品和配置的时间范围；支持某颗卫星不代表已下载其全部影像。
+| 产品 | 有记录的年份 | 景数 | 观测日 |
+|---|---|---:|---:|
+| MSS L1 | 1973–1985 | 205 | 172 |
+| TM L2 | 1986–2011 | 1,962 | 998 |
+| ETM+ L2 | 1999–2023 | 1,786 | 928 |
+| OLI L2 | 2013–2026 | 1,635 | 834 |
 
-**同一瓦片内按轨道、按景读取**：使用 `list_tracks → list_scenes → open_scene` 明确选择来源，或用 `open_track` 读取单轨时序。Landsat 轨道包含 WRS 系统与 Path，Row 单独保留；缺测部分不自动从另一轨、另一日期补齐。详见 [光学轨道读取](docs/OPTICAL_TRACKS.md)。
+同日不同景分别计数，观测日按 UTC 日期去重。不同传感器可在同一天过境，因此整块瓦片的观测日数需要跨产品去重。亮格只表示有记录，例如 1985 年有 1 景，2023 年有 250 景。
 
-**同瓦片日合成**：GRiTS-Resolver 的 `OpticalDailyResolver` 按 UTC 日读取本仓库的单景归档，
-允许同日跨轨，在质量筛选后逐像元选取完整波段组，并保留来源索引、场景 ID、轨道和实际时间。
-原始 Zarr 保持不变；日合成可单独导出为 `(time,bands,y,x)` Zarr。
-L2 按逐景系数输出物理量，MSS 等 L1 保留 DN；缺测保持无效。
-使用方法、明确的质量规则和边界见 [Resolver 配套说明](docs/RESOLVER.md)。
+**只查目录。** 向 [STAC API](https://planetarycomputer.microsoft.com/api/stac/v1) 的 `/search` 提交 `POST` 查询，集合为 `landsat-c2-l1` 和 `landsat-c2-l2`，`datetime` 为 `1972-01-01T00:00:00Z/2026-12-27T19:40:00Z`。将 49QHE 的 WGS84 多边形传给 `intersects`。不设云量上限，跟随 `next` 读完各页，按集合名和条目 ID 去重。只读元数据即可统计，不需要下载影像。也可在[下载与核验](#下载与核验)中调整时段、卫星和产品配置，仅运行到 `plan`，该命令会写出场景清单。目录更新后结果可能变化。
 
-## 独立安装与示例
+**四幅示例影像。** 数据来自 [USGS Landsat Collection 2](docs/SOURCES.md)，经 Microsoft Planetary Computer 获取。下表列出四景的目录条目。`list_scenes` 返回的 `scene_id` 格式为 `集合名/条目 ID`。
 
-**首次测试版：0.2.0b1，MIT 开源。** 下载、归档、读取和单景 GUI 不依赖其他 GRiTS 仓库。
-日／月／年合成保持由可选的 GRiTS-Resolver 提供，见 [配套安装](docs/RESOLVER.md)。
+| 产品 | STAC 条目 ID |
+|---|---|
+| `mss-l1` | `LM01_L1TP_131044_19731225_02_T2` |
+| `etm-l2` | `LE07_L2SP_122044_20011120_02_T1` |
+| `tm-l2` | `LT05_L2SP_122044_20101223_02_T1` |
+| `oli-l2` | `LC09_L2SP_122044_20251208_02_T1` |
 
-在 Python 3.12／3.13 环境中，从仓库目录执行：
+1. 用 `open_scene` 选择上表各景的 `optical` 组。窗口左上角为 EPSG:32649 的 (799980, 2500020) m，宽高均为 15.36 km。MSS 取 `window=(0, 0, 256, 256)`，其余三景取 `(0, 0, 512, 512)`。绘图前将空间轴从 `(x, y)` 转为 `(y, x)`。
+2. 按 `nir08, red, green` 顺序映射到红、绿、蓝。三个波段的 `valid` 均为真才着色。四景均未另做云筛选。
+3. MSS 直接使用 DN，三个通道分别取 13–112、28–90、40–75。L2 先按各景各波段的 `data * scale + offset` 计算反射率，三幅图统一取 0.008–0.400、0.016–0.260、0.022–0.230。每个通道归一化并截到 [0, 1] 后取 0.82 次幂。图像可用于辨认海岸形态，跨传感器定量分析还需处理光谱响应等差异。
+
+</details>
+
+<a name="独立安装与示例"></a>
+
+## 快速开始
+
+使用 Python 3.12 或 3.13，在仓库根目录安装。首次安装可能需要联网获取依赖，之后的两景示例可离线运行。请使用尚不存在的输出目录。
+
+在 Windows 上，建议将仓库和输出目录放在较浅的路径。Zarr 写入时会生成更长的临时文件名。
 
 ```sh
 python -m pip install .
 python examples/offline_demo.py --output outputs/offline-demo
+landsat-grits verify outputs/offline-demo/manifest.json
+```
+
+看到 `"manifest_satisfied": true` 和 `"missing_scenes": []` 即可继续。示例用 **64 × 64 像元的人工数据** 模拟 2025 年 1 月 1 日和 2 日的 L2 影像，`31NEA` 只是示例标识。
+
+```sh
 landsat-grits gui outputs/offline-demo/archive
 ```
 
-打开 http://127.0.0.1:8765 。离线示例为两个日期的人工数据，用于检查安装，不是真实影像。
-使用 uv 可先运行 `uv sync --locked`，然后在上述运行命令前加 `uv run`。
+打开 [本地浏览器界面](http://127.0.0.1:8765) 切换日期，按 `Ctrl+C` 停止服务。也可以直接[用 Python 读取两天的像元值](#python-读取)。如果使用 uv，用 `uv sync --locked` 安装，后续命令前加 `uv run`。
 
-实际影像先准备格网，再冻结选择和下载：
+## Python 读取
+
+完成离线示例后，读取两天中同一个像元的红光地表反射率。
+
+```python
+from landsat_grits.reader import list_scenes
+from landsat_grits.storage import open_group
+
+path = "outputs/offline-demo/archive/31NEA/oli-l2/30m.zarr"
+for scene in list_scenes(path):
+    print(scene["time"], scene["scene_id"])
+
+with open_group(path, "optical") as ds:
+    pixel = ds.sel(bands="red").isel(x=0, y=20)
+    sr = pixel.data.where(pixel.valid) * pixel.scale + pixel.offset
+    print(sr.compute().values)
+```
+
+两条场景记录的日期为 2025-01-01 和 2025-01-02。像元序列约为 `[NaN, 0.12175]`。第一天的像元无效，第二天先应用有效掩膜，再按该景的比例系数和偏移量换算。真实影像还需检查 QA。
+
+<details>
+<summary>已有 L1 归档时，读取 256 × 256 像元窗口</summary>
+
+将示例路径替换为自己的 OLI L1 归档路径。
+
+读取 L1 多光谱原始 DN，并只计算一个小窗口：
+
+```python
+from landsat_grits.storage import open_group
+
+ds = open_group("outputs/archive/50RKV/oli-l1/30m.zarr", "optical")
+try:
+    print(ds.data.dims)  # ('time', 'bands', 'x', 'y')
+    window = ds.isel(time=slice(0, 1), x=slice(0, 256), y=slice(0, 256))
+    red_dn = window.data.sel(bands="red").where(
+        window.valid.sel(bands="red")
+    ).compute()
+finally:
+    ds.close()
+```
+
+读取 15 m 全色数据时，将 `open_group` 的组名 `"optical"` 改为 `"pan"`，并将两处 `bands="red"` 改为 `bands="pan"`。对于 L2 光学数据，先掩膜再按 `data * scale + offset` 转成地表反射率。
+
+</details>
+
+<details>
+<summary>读取多个传感器的 L2 公共波段</summary>
+
+`landsat_grits.reader.open_common_reflectance` 可从同格网的 `tm-l2`、`etm-l2`、`oli-l2` 读取六个公共反射率波段：`blue, green, red, nir08, swir16, swir22`，并应用有效性掩膜和比例系数。该接口仅接受 L2，**MSS L1 不进入公共 SR 视图**；它保留场景及轨道身份、检查格网一致性，不执行跨传感器光谱响应校正。建议指定 `track="WRS2/P122"`；已知多轨道默认拒绝，明确需要时设置 `allow_mixed_tracks=True`，仍逐景保留，不拼接像元。示例见[轨道读取说明](docs/OPTICAL_TRACKS.md)。
+
+</details>
+
+## 下载与核验
+
+[深圳配置](examples/shenzhen_l2.yaml) 查询 **2025-12-17** 的 Landsat 9 `oli-l2`。这是单日下载示例。首图中的 OLI 影像摄于 **2025-12-08**。
+
+先获取格网元数据，再联网检索目录，冻结场景清单。这两步不下载影像像元。
 
 ```sh
 landsat-grits grid --tiles 49QHE --output data/mgrs.parquet
 landsat-grits plan examples/shenzhen_l2.yaml --manifest outputs/shenzhen-plan.json
+```
+
+已有匹配的格网可跳过 `grid`。新计划请使用新文件名。检查清单中的 `scene_counts` 和 `estimated_uncompressed_array_bytes`。后者是未压缩数组容量估计，实际网络传输量和磁盘占用会有所不同。
+
+确认范围后运行。程序按整块瓦片建库，输出到 `outputs/shenzhen-l2`。
+
+```sh
 landsat-grits run outputs/shenzhen-plan.json
 landsat-grits verify outputs/shenzhen-plan.json
 landsat-grits gui outputs/shenzhen-l2
 ```
 
-`grid` 只获取官方格网元数据，`plan` 只检索来源，`run` 才下载影像。
-[完整快速开始](docs/QUICKSTART.md) 包含虚拟环境、离线格网转换、L1 本地导入与路径规则。
+中断后重跑同一条 `run`，已提交且来源一致的场景会被跳过。`verify` 核对冻结清单，请同时检查 `no_matching_catalog_scenes`。即使没有匹配场景，核验也可能通过。分析前还需按用途筛云并检查覆盖。
+
+切换区域或时段时，请先准备对应的格网，复制 YAML 后修改 `mgrs_path`、`tiles`、日期和 `output`。配置里的路径相对 YAML，命令行的路径相对当前目录。[完整快速开始](docs/QUICKSTART.md) 包含虚拟环境、离线格网转换和 L1 本地导入。
+
+## 用自然语言下载
+
+在允许执行本机命令的 Codex 中打开已安装的仓库，可点名调用 [`$landsat-grits-download`](.agents/skills/landsat-grits-download/SKILL.md)。使用单数目录的工具可读取 [.agent 兼容入口](.agent/skills/landsat-grits-download/SKILL.md)。
+
+> 查询深圳 49QHE 在 2025-12-17 有几景 Landsat 9 L2 影像。保存清单，报告预计数组大小，先不下载像元。
+
+核对选择后，可以继续指示智能体使用上一步的清单。
+
+> 将这份清单中的场景下载到配置指定的 `outputs/shenzhen-l2`，核验归档，报告缺失场景和未匹配的产品。
+
+## 逐景归档
+
+LandSat-GRiTS 支持 Landsat 1–5、7–9 的 MSS、TM、ETM+ 与 OLI/TIRS。Landsat 6 未进入轨道。默认归档 Level-1（L1），Level-2（L2）的地表反射率与可用地表温度分库存放。各组按 **`(time, bands, x, y)`** 排列，保留同日不同景。实际覆盖取决于所选区域、时段和上游产品。
+
+- **读单景或单轨。** 用 `list_tracks`、`list_scenes` 定位观测，再用 `open_scene` 选择一景，或用 `open_track` 读取单轨序列。轨道由 WRS 系统和 Path 标识，Row 逐景保存。缺口保留原状。[光学轨道指南](docs/OPTICAL_TRACKS.md)
+- **需要合成时。** 下载、读取和本地 GUI 可独立使用。日、月、年合成由可选的 [GRiTS-Resolver](docs/RESOLVER.md) 提供。`OpticalDailyResolver` 可按 UTC 日合并不同轨道，经质量筛选后逐像元选择完整波段组，记录来源索引、场景 ID、轨道和实际时间。L2 使用逐景系数，MSS 等 L1 保留 DN。缺测保持无效，合成结果可另存为 `(time, bands, y, x)` Zarr。
 
 ## L1 与 L2 的区别
 
@@ -123,6 +239,9 @@ MGRS extent → 固定 UTM 格网 → STAC 检索 → 冻结场景清单
 - 每个产品内部按 `optical`、`thermal`、`pan`、`ancillary`、`qa` 分组，各组保留对应的数据类型和交付像元间距。
 - `bands` 使用 `red`、`nir08` 等语义名称，同时通过 `source_band(time,bands)` 保留原始波段编号。相同语义名称不意味着不同传感器的光谱响应相同。
 
+<details>
+<summary>查看 MSS、TM、ETM+ 与 OLI/TIRS 的 L1 波段表</summary>
+
 ### Level-1：默认的原生波段档案
 
 默认配置见 [config/example.yaml](config/example.yaml)。下表的波段数量不含 QA。
@@ -157,6 +276,11 @@ ETM+ 的 8 个命名波段因 B6 包含两个增益，保存为 9 个数据通�
 
 这里的分辨率指 **Collection 2 交付产品的像元间距**：MSS 为 60 m；热红外产品交付为 30 m，而 TM、ETM+、TIRS 的原始热探测器分辨率分别为 120、60、100 m。全色组保持 15 m，并在 MGRS extent 上独立建格网。
 
+</details>
+
+<details>
+<summary>查看 L2 反射率、温度与辅助波段</summary>
+
 ### Level-2：独立的地表反射率与温度档案
 
 可选配置见 [config/example_l2.yaml](config/example_l2.yaml)。MSS 没有官方 Collection 2 Level-2 产品，该配置仍以 `mss-l1` 保存早期 MSS。下列 L2 产品的各组像元间距均为 30 m。
@@ -171,6 +295,11 @@ ETM+ 的 8 个命名波段因 B6 包含两个增益，保存为 9 个数据通�
 
 L2 不提供 L1 的全色、卷云和原生 B11 通道，因此与 L1 独立归档。只有反射率的 L2SR 场景仍会保留；缺少的温度与辅助变量以填充值和 `present=false` 表示。完整变量名称、单位和比例系数以[波段注册表](src/landsat_grits/bands.py)为准，也可运行 `landsat-grits bands` 查看。
 
+</details>
+
+<details>
+<summary>查看数值换算与质量标志</summary>
+
 ### 数值与质量标志
 
 | 变量组 | 存储内容与类型 | 读取解释 |
@@ -184,6 +313,8 @@ L2 不提供 L1 的全色、卷云和原生 B11 通道，因此与 L1 独立归�
 L1、L2 均保留源产品的整数值，写入时不转换成浮点物理量。`open_group` 返回这些整数及解释字段；读取 L2 时先应用 `valid` 掩膜，再用 `data × scale + offset` 转换。**`valid` 表示像元有效性，不等于无云或高质量。** QA_RADSAT 的 0 是有效值。L1 光谱波段的 `scale=1, offset=0, unit=DN` 只表示保留 DN，不能据此得到反射率或温度；物理标定系数保存在原始 MTL 中。
 
 各变量的有效范围可能不同。影像覆盖应以测量波段的 `valid` 判断，质量波段的有效 0 不能单独作为有影像或无云的依据。
+
+</details>
 
 ## MGRS 格网与 Zarr 设计
 
@@ -216,6 +347,9 @@ L1、L2 均保留源产品的整数值，写入时不转换成浮点物理量。
 
 `x` 向东递增，`y` 向南递减；写入前将常规栅格的 `(y,x)` 转置为 `(x,y)`。空间重投影采用最近邻，保留源像元的 DN 和 QA 位值。`time` 记录每景实际的 UTC 观测时间；同一时刻的不同场景分别保留，不自动拼成一景或合成为月数据。
 
+<details>
+<summary>查看分块、逐景提交、恢复与来源记录</summary>
+
 ### 分块与压缩
 
 - 使用 **Zarr 格式 2**，压缩方式为 Blosc/Zstd，级别 5。
@@ -247,31 +381,13 @@ L1、L2 均保留源产品的整数值，写入时不转换成浮点物理量。
 - 本地源目录每个作业只建立一次文件索引；读取前后和场景提交前检查源文件状态。
 - 写入前检查格网、波段、类型、分块和提交记录，防止不兼容数据追加到已有库。
 
-## Python 读取
-
-读取 L1 多光谱原始 DN，并只计算一个小窗口：
-
-```python
-from landsat_grits.storage import open_group
-
-ds = open_group("outputs/archive/50RKV/oli-l1/30m.zarr", "optical")
-try:
-    print(ds.data.dims)  # ('time', 'bands', 'x', 'y')
-    window = ds.isel(time=slice(0, 1), x=slice(0, 256), y=slice(0, 256))
-    red_dn = window.data.sel(bands="red").where(
-        window.valid.sel(bands="red")
-    ).compute()
-finally:
-    ds.close()
-```
-
-读取 15 m 全色数据时，将 `open_group` 的组名 `"optical"` 改为 `"pan"`，并将两处 `bands="red"` 改为 `bands="pan"`。对于 L2 光学数据，先掩膜再按 `data * scale + offset` 转成地表反射率。
-
-`landsat_grits.reader.open_common_reflectance` 可从同格网的 `tm-l2`、`etm-l2`、`oli-l2` 读取六个公共反射率波段：`blue, green, red, nir08, swir16, swir22`，并应用有效性掩膜和比例系数。该接口仅接受 L2，**MSS L1 不进入公共 SR 视图**；它保留场景及轨道身份、检查格网一致性，不执行跨传感器光谱响应校正。建议指定 `track="WRS2/P122"`；已知多轨道默认拒绝，明确需要时设置 `allow_mixed_tracks=True`，仍逐景保留，不拼接像元。示例见[轨道读取说明](docs/OPTICAL_TRACKS.md)。
+</details>
 
 ## 文档
 
-下载归档、按景读取、波段解释和维护指南可按任务查阅[中英文文档索引](docs/README.md)。
+[快速开始](docs/QUICKSTART.md) · [浏览归档](docs/GUI.md) · [轨道与场景](docs/OPTICAL_TRACKS.md) · [数据来源](docs/SOURCES.md) · [中英文文档索引](docs/README.md)
+
+当前测试版 [v0.2.0b1](https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1)。可查看 [Windows 与 Linux 的 CI 配置](.github/workflows/ci.yml)及[运行记录](https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml)。
 
 ## 许可与开发
 

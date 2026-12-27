@@ -52,6 +52,8 @@ include = [
   "/src", "/tests", "/config/example.yaml", "/config/example_l2.yaml",
   "/examples/offline_demo.py", "/examples/shenzhen_l2.yaml", "/examples/resolver_year.json",
   "/README.md", "/README.zh-CN.md", "/assets/logo.svg", "/LICENSE", "/NOTICE.md",
+  "/assets/shenzhen-bay-landsat.svg", "/assets/shenzhen-bay-landsat.zh-CN.svg",
+  "/assets/shenzhen-bay-landsat-mobile.svg", "/assets/shenzhen-bay-landsat-mobile.zh-CN.svg",
   "/CHANGELOG.md", "/CONTRIBUTING.md", "/pyproject.toml", "/uv.lock",
   "/docs/README.md", "/docs/DESIGN.md", "/docs/GUI.md", "/docs/OPTICAL_TRACKS.md", "/docs/QUICKSTART.md",
   "/docs/RELEASE.md", "/docs/RELEASE_NOTES_v0.2.0b1.md", "/docs/RESOLVER.md",
@@ -59,7 +61,7 @@ include = [
   "/.agents/skills/landsat-grits-download/SKILL.md",
   "/.agent/skills/landsat-grits-download/SKILL.md",
   "/tooling/validation",
-  "/tooling/release/*.py",
+  "/tooling/release/*.py", "/tooling/release/github-web-flow.gpg",
 ]
 
 [tool.pytest.ini_options]

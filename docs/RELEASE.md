@@ -13,6 +13,16 @@
 GitHub noreply 邮箱。在创建提交、标签后和推送前均可运行以下命令。暂存区检查使用
 Git 已记录的文件内容，历史身份检查覆盖本地分支和标签可达的作者、提交者及标签创建者邮箱。
 
+GitHub 生成的双亲合并提交有一项限定例外。仅当作者为 `ottoKae`、邮箱与维护者批准的
+公开地址一致、提交者为 GitHub 服务身份且 GitHub 签名验证通过时，才允许该地址作为作者邮箱。
+普通提交、提交者、标签创建者、文件和发行包仍执行原检查。检查脚本只保存用于比对的邮箱摘要。
+
+验签使用 Git、GnuPG 和[随源码分发的公钥](../tooling/release/github-web-flow.gpg)，在临时目录中
+离线执行。公钥取自 [GitHub 官方签名公钥](https://github.com/web-flow.gpg)，指纹为
+`968479A1AFF927E37D1A566BB5690EEEBB952194`。验签失败时保留拦截，密钥轮换后按
+[GitHub 签名说明](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification)
+复核新指纹和旧合并提交。
+
 ```sh
 uv run --locked python tooling/release/check_artifacts.py --git-index . --git-history .
 ```
