@@ -1,5 +1,7 @@
 # 可选 GRiTS-Resolver
 
+> **适用版本**　以下步骤只适用于包含 `OpticalDailyResolver` 的 0.3.0 版本。公开的 [GRiTS-Resolver](https://github.com/ottoKae/GRiTS-Resolver/blob/main/README.zh-CN.md) 0.4.0rc1 提供 Sentinel-1 和 Sentinel-2 读取接口。读取 Landsat 单景或轨道请直接使用 `landsat_grits.reader`。
+
 LandSat-GRiTS 独立负责下载、格网化、逐景 Zarr、轨道读取和单景 GUI。
 GRiTS-Resolver 是另一份独立软件，读取已提交的 Landsat 归档，提供日／月／年合成显示。
 本仓库没有复制 Resolver，也不会在导入或安装时自动寻找相邻仓库。

@@ -18,7 +18,7 @@
 
 ---
 
-🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** 是 [GRiTS Data Cubes](https://github.com/ottoKae#-grits-data-cubes) 系列的 Landsat 逐景归档工具。USGS 的 Landsat 观测始于 1972 年。选择一块 MGRS 瓦片，将历年影像重投影到固定的 UTM 格网，按传感器和处理级别在本地建库。
+🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** 是 [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver/blob/main/README.zh-CN.md) 系列的 Landsat 逐景归档工具。USGS 的 Landsat 观测始于 1972 年。选择一块 MGRS 瓦片，将历年影像重投影到固定的 UTM 格网，按传感器和处理级别在本地建库。
 
 🌍 从 Microsoft Planetary Computer 读取 MSS L1 和现代 L2 影像。现代 L1 可本地导入或选用[付费访问](#数据来源与费用)。<br>
 📦 先查看场景清单，再逐景写入 Zarr。重跑同一清单会跳过已提交且来源指纹一致的场景。<br>
@@ -187,7 +187,7 @@ landsat-grits gui outputs/shenzhen-l2
 LandSat-GRiTS 支持 Landsat 1–5、7–9 的 MSS、TM、ETM+ 与 OLI/TIRS。Landsat 6 未进入轨道。默认归档 Level-1（L1），Level-2（L2）的地表反射率与可用地表温度分库存放。各组按 **`(time, bands, x, y)`** 排列，保留同日不同景。实际覆盖取决于所选区域、时段和上游产品。
 
 - **读单景或单轨。** 用 `list_tracks`、`list_scenes` 定位观测，再用 `open_scene` 选择一景，或用 `open_track` 读取单轨序列。轨道由 WRS 系统和 Path 标识，Row 逐景保存。缺口保留原状。[光学轨道指南](docs/OPTICAL_TRACKS.md)
-- **需要合成时。** 下载、读取和本地 GUI 可独立使用。日、月、年合成由可选的 [GRiTS-Resolver](docs/RESOLVER.md) 提供。`OpticalDailyResolver` 可按 UTC 日合并不同轨道，经质量筛选后逐像元选择完整波段组，记录来源索引、场景 ID、轨道和实际时间。L2 使用逐景系数，MSS 等 L1 保留 DN。缺测保持无效，合成结果可另存为 `(time, bands, y, x)` Zarr。
+- **对比多景影像。** 分开处理 MSS 一级产品的数字量化值（DN）和二级产品的反射率。每次取样保留场景 ID、轨道、观测时间和有效掩膜。[旧版合成指南](docs/RESOLVER.md) 依赖含 `OpticalDailyResolver` 的 0.3.0 版本。公开的 GRiTS-Resolver 0.4.0rc1 接口支持 Sentinel-1 和 Sentinel-2。
 
 ## L1 与 L2 的区别
 
