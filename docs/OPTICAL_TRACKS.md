@@ -2,7 +2,7 @@
 
 **MGRS 决定空间格网，轨道决定观测几何，场景决定一次产品观测。三者分别保存。** 同一个瓦片可以被不同轨道部分覆盖，不能为了填满瓦片而自动拼接不同轨道、日期或产品的像元。
 
-**同一 MGRS 瓦片内，同日多景合成**由
+**同一 MGRS 瓦片内，同日多景合成**在配套的 Resolver 0.3.0 中由
 `grits_resolver.OpticalDailyResolver.read_day/read_days` 实现：同日跨轨可以参与，
 逐像元质量选景，全部请求波段取自同一来源，并返回 `source_index` 与完整来源表。
 原始单景接口保持上述身份约束。详见 [Resolver 配套说明](RESOLVER.md)。

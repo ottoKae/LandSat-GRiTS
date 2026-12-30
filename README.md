@@ -18,7 +18,7 @@
 
 ---
 
-🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** archives individual Landsat scenes for the [GRiTS Data Cubes](https://github.com/ottoKae#-grits-data-cubes) series. The USGS Landsat record begins in 1972. Choose an MGRS tile to reproject scenes onto a fixed UTM grid. The local cube groups observations by sensor family and processing level.
+🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** archives individual Landsat scenes for the [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver) series. The USGS Landsat record begins in 1972. Choose an MGRS tile to reproject scenes onto a fixed UTM grid. The local cube groups observations by sensor family and processing level.
 
 🌍 Read MSS L1 and modern L2 from Microsoft Planetary Computer. Import modern L1 locally or opt into [paid access](#data-sources-and-costs).<br>
 📦 Review the scene list first. Rerun a manifest to skip scenes with matching fingerprints already in Zarr.<br>
@@ -187,7 +187,7 @@ After checking the selection, ask the agent to reuse the manifest.
 LandSat-GRiTS supports MSS, TM, ETM+ and OLI/TIRS on Landsat 1–5 and 7–9. Landsat 6 did not reach orbit. The default is Level-1 (L1). Separate Level-2 (L2) stores hold surface reflectance and surface temperature where available. Groups use **`(time, bands, x, y)`** and keep scenes from the same day separate. Coverage depends on the location, period and upstream products.
 
 - **Read one scene or track.** Locate observations with `list_tracks` and `list_scenes`, then select a scene with `open_scene` or read a series with `open_track`. The WRS system and path identify a track. Each scene retains its row. Gaps stay unfilled. [Optical track guide](docs/OPTICAL_TRACKS.md)
-- **Make composites when needed.** The downloader, reader and local GUI work independently. Optional [GRiTS-Resolver](docs/RESOLVER.md) provides daily, monthly and annual composites. Its `OpticalDailyResolver` can combine tracks within a UTC day. After quality screening it selects a complete band group per pixel and retains the source index, scene ID, track and acquisition time. L2 uses per-scene coefficients and L1 products such as MSS retain DN. Missing pixels remain invalid. Export composites to a separate `(time, bands, y, x)` Zarr store.
+- **Compare scenes.** Keep MSS Level-1 digital numbers separate from Level-2 reflectance. Retain the scene ID, track, acquisition time and valid mask for every sample. The [legacy compositing guide](docs/RESOLVER.md) requires a separate 0.3.0 build with `OpticalDailyResolver`. The public GRiTS-Resolver 0.4.0rc1 API covers Sentinel-1 and Sentinel-2.
 
 ## Choosing between L1 and L2
 
