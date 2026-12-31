@@ -18,7 +18,7 @@
 
 ---
 
-🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** archives individual Landsat scenes for the [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver) series. The USGS Landsat record begins in 1972. Choose an MGRS tile to reproject scenes onto a fixed UTM grid. The local cube groups observations by sensor family and processing level.
+🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** archives individual Landsat scenes for the [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS_Data_Cubes_Agent) series. The USGS Landsat record begins in 1972. Choose an MGRS tile to reproject scenes onto a fixed UTM grid. The local cube groups observations by sensor family and processing level.
 
 🌍 Read MSS L1 and modern L2 from Microsoft Planetary Computer. Import modern L1 locally or opt into [paid access](#data-sources-and-costs).<br>
 📦 Review the scene list first. Rerun a manifest to skip scenes with matching fingerprints already in Zarr.<br>
