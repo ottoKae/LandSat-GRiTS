@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%E2%80%933.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12–3.13"></a>
   <a href="#quick-start"><img src="https://img.shields.io/badge/CLI-landsat--grits-FE7402" alt="landsat-grits CLI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-27864B" alt="MIT code license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GRiTS%20NC%201.0-226476" alt="GRiTS Noncommercial Software License 1.0"></a>
 </p>
 <p align="center">
   <a href="docs/SOURCES.md"><img src="https://img.shields.io/badge/Landsat-C2-042566" alt="Landsat Collection 2"></a>
@@ -187,7 +187,7 @@ After checking the selection, ask the agent to reuse the manifest.
 LandSat-GRiTS supports MSS, TM, ETM+ and OLI/TIRS on Landsat 1–5 and 7–9. Landsat 6 did not reach orbit. The default is Level-1 (L1). Separate Level-2 (L2) stores hold surface reflectance and surface temperature where available. Groups use **`(time, bands, x, y)`** and keep scenes from the same day separate. Coverage depends on the location, period and upstream products.
 
 - **Read one scene or track.** Locate observations with `list_tracks` and `list_scenes`, then select a scene with `open_scene` or read a series with `open_track`. The WRS system and path identify a track. Each scene retains its row. Gaps stay unfilled. [Optical track guide](docs/OPTICAL_TRACKS.md)
-- **Compare scenes.** Keep MSS Level-1 digital numbers separate from Level-2 reflectance. Retain the scene ID, track, acquisition time and valid mask for every sample. The [legacy compositing guide](docs/RESOLVER.md) requires a separate 0.3.0 build with `OpticalDailyResolver`. The public GRiTS-Resolver 0.4.0rc1 API covers Sentinel-1 and Sentinel-2.
+- **Compare scenes.** Keep MSS Level-1 digital numbers separate from Level-2 reflectance. Retain the scene ID, track, acquisition time and valid mask for every sample. The [legacy compositing guide](docs/RESOLVER.md) requires a separate 0.3.0 build with `OpticalDailyResolver`. The public GRiTS-Resolver 0.4 API covers Sentinel-1 and Sentinel-2.
 
 ## Choosing between L1 and L2
 
@@ -387,10 +387,12 @@ Scenes are appended in order by observation time and scene identifier. Historica
 
 [Quickstart](docs/QUICKSTART.md) · [Local viewer](docs/GUI.md) · [Tracks and scenes](docs/OPTICAL_TRACKS.md) · [Data sources](docs/SOURCES.md) · [Bilingual index](docs/README.md)
 
-The detailed guides are in Chinese. Current beta [v0.2.0b1](https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1). See the [Windows and Linux CI configuration](.github/workflows/ci.yml) and [workflow runs](https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml).
+The detailed guides are in Chinese. The previous beta [v0.2.0b1](https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1) retains its original MIT license. See the [Windows and Linux CI configuration](.github/workflows/ci.yml) and [workflow runs](https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml).
 
 ## License and development
 
-The code is distributed under the MIT license. Satellite products and the external grid retain their respective source terms. [MIT license](LICENSE) · [Notices](NOTICE.md)
+**[GRiTS Noncommercial Software License 1.0](LICENSE)**　Starting with `0.2.0b2`, project-owned code is free for noncommercial research, teaching and personal projects. **Commercial use and paid delivery are prohibited**, including paid client work by universities, internal business use and paid APIs. Earlier versions and third-party materials retain their original terms.
+
+Satellite products and the external grid retain their respective source terms. [Notices](NOTICE.md)
 
 [Contributing and testing](CONTRIBUTING.md) · [Release process](docs/RELEASE.md) · [v0.2.0b1 release notes](docs/RELEASE_NOTES_v0.2.0b1.md) · [Changelog](CHANGELOG.md)

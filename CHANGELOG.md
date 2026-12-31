@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Apply the [GRiTS Noncommercial Software License 1.0](LICENSE) to project-owned
+  code starting with `0.2.0b2`. Commercial use and paid delivery are
+  prohibited. Prior grants and third-party terms remain in force.
+
 - Use the canonical LandSat-GRiTS repository name and links.
 - Remove URL user information, additional authentication fields and credential
   fragments from persisted source metadata; preserve ordinary resource parameters.

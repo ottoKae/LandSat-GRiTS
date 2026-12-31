@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "landsat-grits"
-version = "0.2.0b1"
+version = "0.2.0b2"
 description = "Landsat Collection 2 scene archives on S1-GRiTS MGRS grids"
 readme = "README.md"
-license = "MIT"
+license = "LicenseRef-GRiTS-Noncommercial-1.0"
 license-files = ["LICENSE"]
 classifiers = [
   "Development Status :: 4 - Beta",
