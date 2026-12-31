@@ -18,7 +18,7 @@
 
 ---
 
-🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** 是 [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS-Resolver/blob/main/README.zh-CN.md) 系列的 Landsat 逐景归档工具。USGS 的 Landsat 观测始于 1972 年。选择一块 MGRS 瓦片，将历年影像重投影到固定的 UTM 格网，按传感器和处理级别在本地建库。
+🛰️ **[LandSat-GRiTS](https://github.com/ottoKae/LandSat-GRiTS)** 是 [GRiTS Data Cubes](https://github.com/ottoKae/GRiTS_Data_Cubes_Agent/blob/main/README.zh-CN.md) 系列的 Landsat 逐景归档工具。USGS 的 Landsat 观测始于 1972 年。选择一块 MGRS 瓦片，将历年影像重投影到固定的 UTM 格网，按传感器和处理级别在本地建库。
 
 🌍 从 Microsoft Planetary Computer 读取 MSS L1 和现代 L2 影像。现代 L1 可本地导入或选用[付费访问](#数据来源与费用)。<br>
 📦 先查看场景清单，再逐景写入 Zarr。重跑同一清单会跳过已提交且来源指纹一致的场景。<br>
