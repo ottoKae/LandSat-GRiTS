@@ -2,7 +2,7 @@
 
 `0.2.0b1` 为单机研究和试用的公开测试版。
 
-源代码采用 MIT，数据来源声明见 [NOTICE](../NOTICE.md)。Landsat 与 Resolver 保持独立分工。
+本版自有代码采用 [GRiTS 非商业软件许可 1.0](../LICENSE)，数据来源声明见 [NOTICE](../NOTICE.md)。Landsat 与 Resolver 保持独立分工。
 公开仓库为 https://github.com/ottoKae/LandSat-GRiTS 。推送 main 或版本标签会触发四组 CI。
 首次 `v0.2.0b1` 标签的四组检查全部通过后，工作流使用同次 CI 构建物自动发布 GitHub 预发行版。
 工作流不自动推送代码、创建标签或上传 PyPI。

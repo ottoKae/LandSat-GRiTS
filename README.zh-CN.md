@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%E2%80%933.13-3776AB?logo=python&amp;logoColor=white" alt="Python 3.12–3.13"></a>
   <a href="#快速开始"><img src="https://img.shields.io/badge/CLI-landsat--grits-FE7402" alt="landsat-grits CLI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-27864B" alt="MIT 代码许可"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GRiTS%20NC%201.0-226476" alt="GRiTS 非商业软件许可 1.0"></a>
 </p>
 <p align="center">
   <a href="docs/SOURCES.md"><img src="https://img.shields.io/badge/Landsat-C2-042566" alt="Landsat Collection 2"></a>
@@ -187,7 +187,7 @@ landsat-grits gui outputs/shenzhen-l2
 LandSat-GRiTS 支持 Landsat 1–5、7–9 的 MSS、TM、ETM+ 与 OLI/TIRS。Landsat 6 未进入轨道。默认归档 Level-1（L1），Level-2（L2）的地表反射率与可用地表温度分库存放。各组按 **`(time, bands, x, y)`** 排列，保留同日不同景。实际覆盖取决于所选区域、时段和上游产品。
 
 - **读单景或单轨。** 用 `list_tracks`、`list_scenes` 定位观测，再用 `open_scene` 选择一景，或用 `open_track` 读取单轨序列。轨道由 WRS 系统和 Path 标识，Row 逐景保存。缺口保留原状。[光学轨道指南](docs/OPTICAL_TRACKS.md)
-- **对比多景影像。** 分开处理 MSS 一级产品的数字量化值（DN）和二级产品的反射率。每次取样保留场景 ID、轨道、观测时间和有效掩膜。[旧版合成指南](docs/RESOLVER.md) 依赖含 `OpticalDailyResolver` 的 0.3.0 版本。公开的 GRiTS-Resolver 0.4.0rc1 接口支持 Sentinel-1 和 Sentinel-2。
+- **对比多景影像。** 分开处理 MSS 一级产品的数字量化值（DN）和二级产品的反射率。每次取样保留场景 ID、轨道、观测时间和有效掩膜。[旧版合成指南](docs/RESOLVER.md) 依赖含 `OpticalDailyResolver` 的 0.3.0 版本。公开的 GRiTS-Resolver 0.4 接口支持 Sentinel-1 和 Sentinel-2。
 
 ## L1 与 L2 的区别
 
@@ -387,9 +387,11 @@ L1、L2 均保留源产品的整数值，写入时不转换成浮点物理量。
 
 [快速开始](docs/QUICKSTART.md) · [浏览归档](docs/GUI.md) · [轨道与场景](docs/OPTICAL_TRACKS.md) · [数据来源](docs/SOURCES.md) · [中英文文档索引](docs/README.md)
 
-当前测试版 [v0.2.0b1](https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1)。可查看 [Windows 与 Linux 的 CI 配置](.github/workflows/ci.yml)及[运行记录](https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml)。
+此前发布的测试版 [v0.2.0b1](https://github.com/ottoKae/LandSat-GRiTS/releases/tag/v0.2.0b1) 仍适用原 MIT 许可。可查看 [Windows 与 Linux 的 CI 配置](.github/workflows/ci.yml)及[运行记录](https://github.com/ottoKae/LandSat-GRiTS/actions/workflows/ci.yml)。
 
 ## 许可与开发
 
-代码采用 [MIT](LICENSE)；卫星产品及外部格网遵循各自来源条件，见 [NOTICE](NOTICE.md)。
+**[GRiTS 非商业软件许可 1.0](LICENSE)**　自有代码从本版（`0.2.0b2`）起免费用于非商业科研、教学和个人项目。**禁止商用及有偿交付**，包括高校承接的有偿委托项目、企业内部商业运营和收费 API。旧版及第三方材料保留原有条款。
+
+卫星产品及外部格网遵循各自来源条件，见 [NOTICE](NOTICE.md)。
 [贡献与测试](CONTRIBUTING.md) · [发布流程](docs/RELEASE.md) · [v0.2.0b1 版本说明](docs/RELEASE_NOTES_v0.2.0b1.md) · [变更记录](CHANGELOG.md)。

@@ -1,10 +1,12 @@
 # Sources and licensing
 
-LandSat-GRiTS code and original documentation are distributed under the MIT license
-in `LICENSE`. Copyright is attributed to the project contributors.
+Project-owned software in this version is covered by the GRiTS
+Noncommercial Software License 1.0 in `LICENSE`. The earlier MIT grant for
+previous copies, including original documentation, remains in force.
+Copyright is retained by the project contributors.
 
-Satellite products and third-party grid files are separate inputs. The project's
-MIT license does not relicense those inputs or their providers' materials.
+Satellite products and third-party grid files are separate inputs. Their
+providers' terms govern those materials.
 
 - Landsat Collection 2 products: USGS; public catalog and COG access also provided
   by Microsoft Planetary Computer. See `docs/SOURCES.md` for product references.
